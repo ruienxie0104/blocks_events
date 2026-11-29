@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>後台密碼雜湊產生器｜母語積木城市採集（管理用）</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">@theme { --color-ink: #1F2340; --color-sun: #FFD23F; }</style>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="min-h-screen" style="background:#FFF9EC">
+  <main class="max-w-xl mx-auto px-4 py-10 space-y-6">
+    <h1 class="text-2xl font-black">🔧 後台密碼雜湊產生器</h1>
+    <p class="text-sm">管理用工具，請勿公開；正式上線時可以不上傳 <code>tools</code> 資料夾。</p>
+
+    <section class="brick p-5 space-y-3">
+      <p class="text-sm">輸入新的後台密碼，把產生的字串貼到 <code>js/config.js</code> 的 <code>staffPasswordHash</code>。</p>
+      <label for="pw" class="font-bold text-sm">新密碼</label>
+      <input id="pw" class="field" placeholder="輸入新密碼" autocomplete="off">
+      <label for="out" class="font-bold text-sm">雜湊</label>
+      <textarea id="out" class="field font-mono text-xs h-20" readonly></textarea>
+      <button class="btn btn-sm" id="copy">複製</button>
+      <p class="text-sm font-bold" id="msg" role="status"></p>
+    </section>
+  </main>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    $('pw').addEventListener('input', async () => {
+      const v = $('pw').value;
+      if (!v) { $('out').value = ''; return; }
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v));
+      $('out').value = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    });
+    $('copy').onclick = () => navigator.clipboard.writeText($('out').value).then(() => { $('msg').textContent = '已複製'; });
+  </script>
+</body>
+</html>
