@@ -5,10 +5,9 @@
  *   #/redeem   獎勵兌換頁（兌換 QR Code + 兌換規則 + 核銷狀態）
  * 資料一律透過 MLB.api 存取。
  * ========================================================= */
-(function () {
-  const { config: cfg, languages, tasks, api, esc, toast, lang, task, points, trayHTML } = MLB;
+(async function () {
+  const { config: cfg, api, esc, toast, lang, task, points, trayHTML } = MLB;
   const app = document.getElementById('app');
-  const NEED = cfg.requiredPoints;
   const KEYS = ['A', 'B', 'C', 'D', 'E', 'F'];
   let timer = null;
 
@@ -16,12 +15,27 @@
   document.getElementById('brand').textContent = cfg.eventName;
   document.getElementById('organizer').textContent = cfg.organizer;
 
+  // 先向後端載入關卡內容與遊戲規則
+  try {
+    await api.boot();
+  } catch (err) {
+    console.error(err);
+    app.innerHTML = `<div class="brick p-6 text-center mt-6"><p class="text-4xl mb-2" aria-hidden="true">🧱</p>
+      <p class="font-black text-lg">暫時連不上伺服器</p><p class="text-sm mt-1">${esc(err.message)}</p>
+      <button class="btn btn-red mt-5" onclick="location.reload()">重新整理</button></div>`;
+    return;
+  }
+  const { languages, tasks } = MLB;
+  const NEED = cfg.requiredPoints;
+
   /* ---------------- 路由 ---------------- */
   function go(hash) { if (location.hash === hash) render(); else location.hash = hash; }
 
   async function render() {
     clearInterval(timer);
-    const me = await api.currentPlayer();
+    let me;
+    try { me = await api.currentPlayer(); }
+    catch (err) { toast(err.message, 'err'); return; }
     renderUserBox(me);
     if (!me) return viewLogin();
     const [, view, arg] = (location.hash || '#/').split('/');
@@ -242,7 +256,7 @@
         else { chosen = null; picked?.setAttribute('aria-checked', 'false'); submit.disabled = true; submit.textContent = '請先選擇答案'; }
       } catch (err) {
         console.error(err);
-        toast('系統忙碌中，請稍後再試', 'err');
+        toast(err.message || '系統忙碌中，請稍後再試', 'err');
       } finally {
         busy = false;
       }
@@ -292,9 +306,10 @@
       return;
     }
 
-    let ticket, status, stock;
+    let ticket, stock;
     try {
-      [ticket, status, stock] = await Promise.all([api.getRedeemTicket(), api.getRedeemStatus(), api.getStock()]);
+      [ticket, stock] = await Promise.all([api.getRedeemTicket(), api.getStock()]);
+      if (!ticket) throw new Error('兌換資格尚未生效，請重新整理');
     } catch (err) {
       console.error(err);
       mount(`${backLink}<div class="brick p-6 text-center"><p class="font-black">暫時無法取得兌換資料</p><button class="btn mt-4" id="retry">重試</button></div>`);
@@ -312,7 +327,7 @@
       qrSvg = `<p class="p-6 text-sm">QR Code 載入失敗，請出示下方兌換碼給工作人員。</p>`;
     }
 
-    const used = status.redeemed;
+    const used = ticket.redeemed;
     const soldOut = stock.live && stock.remaining <= 0 && !used;
     const stockLine = !stock.live
       ? `限量 ${stock.total} 份，送完為止`
@@ -331,7 +346,7 @@
 
         <div class="relative mx-auto mt-5 w-64 max-w-full">
           <div class="qr-box bg-white border-[3px] border-ink rounded-lg p-2 [&_svg]:w-full [&_svg]:h-auto ${used ? 'opacity-25' : ''}">${qrSvg}</div>
-          ${used ? `<div class="stamp-used">已核銷完成<small>${esc(MLB.fmtTime(status.at))}</small></div>` : ''}
+          ${used ? `<div class="stamp-used">已核銷完成<small>${esc(MLB.fmtTime(ticket.redeemedAt))}</small></div>` : ''}
         </div>
         <p class="mt-3 text-xs font-bold text-ink/60">兌換碼</p>
         <p class="font-pixel text-lg tracking-wider select-all" id="code">${esc(ticket.code)}</p>

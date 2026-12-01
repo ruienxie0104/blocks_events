@@ -1,5 +1,9 @@
 /* =========================================================
- * 活動設定檔：名稱、期間、兌換資訊、主辦單位等都在這裡修改
+ * 前台顯示用設定：名稱、期間、兌換資訊、主辦單位等都在這裡修改
+ *
+ * ※ 遊戲規則（集滿幾點、答錯等待秒數、紀念品總數）與關卡內容
+ *   改由後端提供：規則在 api/config.php，關卡在 api/content.php，
+ *   紀念品總數在資料庫 stock 資料表。
  * ========================================================= */
 window.MLB = window.MLB || {};
 
@@ -14,13 +18,6 @@ MLB.config = {
   playPeriod: '116/01/01 – 116/01/31',
   /** 期間備註，確定後改成空字串 '' 即可 */
   periodNote: '暫定',
-
-  /** 集滿幾點可兌換 */
-  requiredPoints: 5,
-  /** 紀念品總數 */
-  prizeTotal: 250,
-  /** 選擇題答錯後，要等幾秒才能再作答（0 = 不限制） */
-  wrongCooldownSec: 30,
 
   /** 現場兌換資訊 */
   redeem: {
@@ -45,23 +42,9 @@ MLB.config = {
     hours: '',
   },
 
-  /* ---------- 以下為「本機模式」專用，串接資料庫後即不需要 ---------- */
-
-  /**
-   * 兌換碼簽章用密鑰。
-   * ⚠ 純前端無法真正保密，只能防止隨手亂打的假兌換碼。串接後端後請改由後端簽發與驗證。
-   */
-  signSecret: 'CHANGE-ME-mlb-2027-x7Qp',
-
-  /**
-   * 工作人員核銷頁密碼的 SHA-256 雜湊（預設密碼：staff2027）。
-   * 修改方式：打開 tools/hash-tool.html 產生新密碼的雜湊後貼上。
-   */
-  staffPasswordHash: 'b375d9822aba8da99b66d13ef2c17e8ea9ee786e360528bb029adc90ff635fbf',
-
-  /** localStorage 鍵名前綴 */
-  storagePrefix: 'mlbc2027.',
-
-  /** 兌換 QR Code 內容前綴 */
+  /** 兌換 QR Code 內容前綴（需與後端 parse_code 一致） */
   qrPrefix: 'MLB2027:',
+
+  /* 以下由後端 content 自動填入，不需要修改：
+     requiredPoints, wrongCooldownSec, prizeTotal */
 };

@@ -1,38 +1,10 @@
 /* =========================================================
- * 共用工具：雜湊、兌換碼、格式化、積木繪圖
+ * 共用工具：聯絡方式檢查、格式化、積木繪圖
  * （資料存取一律走 js/api.js，不在這裡）
  * ========================================================= */
 window.MLB = window.MLB || {};
 
 (function (MLB) {
-  const cfg = MLB.config;
-  const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 去除 I O 0 1 避免混淆
-
-  /* ---------------- 雜湊 / 兌換碼 ---------------- */
-  async function sha256Hex(text) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  function randomId(len = 6) {
-    const bytes = crypto.getRandomValues(new Uint8Array(len));
-    return [...bytes].map(b => ALPHABET[b % 32]).join('');
-  }
-
-  async function signId(id) {
-    const hex = await sha256Hex(`${cfg.signSecret}|${id}`);
-    let out = '';
-    for (let i = 0; i < 4; i++) out += ALPHABET[parseInt(hex.substr(i * 2, 2), 16) % 32];
-    return out;
-  }
-
-  /** 把掃描或手動輸入的內容整理成 ABCDEF-1234 格式；格式不對回傳 null */
-  function parseCode(raw) {
-    let s = String(raw || '').trim().toUpperCase();
-    if (s.startsWith(cfg.qrPrefix.toUpperCase())) s = s.slice(cfg.qrPrefix.length);
-    s = s.replace(/[^A-Z0-9]/g, '');
-    return s.length === 10 ? `${s.slice(0, 6)}-${s.slice(6)}` : null;
-  }
 
   /* ---------------- 聯絡方式 ---------------- */
   function normalizeContact(c) {
@@ -107,7 +79,7 @@ window.MLB = window.MLB || {};
   const points = p => (p ? Object.keys(p.done || {}).length : 0);
 
   Object.assign(MLB, {
-    sha256Hex, randomId, signId, parseCode, normalizeContact, isValidContact,
+    normalizeContact, isValidContact,
     isoSVG, towers, shade, esc, fmtTime, lang, task, points,
   });
 })(window.MLB);

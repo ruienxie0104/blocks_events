@@ -180,13 +180,16 @@
   <div class="md:hidden h-20 bg-ink"></div>
 
   <script src="js/config.js"></script>
-  <script src="js/tasks.js"></script>
   <script src="js/core.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
   <script>
     (async function () {
-      const { config: cfg, languages, tasks, isoSVG, towers, esc, api } = MLB;
+      const { config: cfg, isoSVG, towers, esc, api } = MLB;
+      // 先載入關卡內容與規則；伺服器沒回應時仍顯示頁面，只是缺少動態資料
+      let online = true;
+      try { await api.boot(); } catch (err) { online = false; console.error(err); }
+      const languages = MLB.languages || [], tasks = MLB.tasks || [];
       const pick = path => path.split('.').reduce((o, k) => o?.[k], cfg);
 
       /* 設定值填入 */
@@ -233,7 +236,7 @@
       });
 
       /* 五大語言卡 */
-      const per = Math.round(tasks.length / languages.length);
+      const per = languages.length ? Math.round(tasks.length / languages.length) : 0;
       document.getElementById('langs-note').textContent =
         `每個類別各 ${per} 關，共 ${tasks.length} 關；答對任 ${cfg.requiredPoints} 關即可兌換。`;
       document.getElementById('lang-grid').innerHTML = languages.map((l, i) => `
@@ -279,7 +282,11 @@
         });
       }
 
-      const me = await api.currentPlayer();
+      if (!online) {
+        box.innerHTML = `<p class="font-black text-center">暫時連不上伺服器</p><p class="text-sm text-center mt-1">請稍後重新整理頁面。</p>`;
+        return;
+      }
+      const me = await api.currentPlayer().catch(() => null);
       me ? showProgress(me) : showLogin();
 
       /* 手機版底部按鈕：登入區塊進入畫面時收起，避免擋住表單 */

@@ -1,2 +1,5 @@
 .DS_Store
 .claude/
+
+# 後端設定檔含資料庫密碼，不上傳
+api/config.php
