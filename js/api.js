@@ -70,7 +70,7 @@ window.MLB = window.MLB || {};
     /* ======================= 玩家端 ======================= */
     async currentPlayer() { return (await get('me')).player; },
     /** 快速登入／進度查詢：查得到回傳玩家，查不到回傳 null */
-    async login(contact) { return (await post('login', { contact })).player; },
+    async login(phone) { return (await post('login', { phone })).player; },
     /** 回傳 { player, existing } */
     async register(data) {
       const d = await post('register', { ...data, agree: true });
@@ -86,7 +86,8 @@ window.MLB = window.MLB || {};
     /* ==================== 工作人員 / 後台 ==================== */
     staffMe: () => get('staff_me'),
     setup: data => post('setup', data),
-    async staffLogin(username, password) { return (await post('staff_login', { username, password })).staff; },
+    /** area = 'admin' 時只允許管理員帳號（後台）；核銷頁不帶 */
+    async staffLogin(username, password, area = '') { return (await post('staff_login', { username, password, area })).staff; },
     staffLogout: () => post('staff_logout'),
     changePassword: (oldPw, newPw) => post('change_password', { old: oldPw, new: newPw }),
     checkCode: code => post('check_code', { code }),

@@ -6,7 +6,7 @@
  *
  * 玩家端    content, me, login, register, logout, answer, ticket, stock
  * 工作人員  staff_me, setup, staff_login, staff_logout, change_password,
- *          check_code, redeem, undo_redeem, redemptions
+ *          check_code, redeem, undo_redeem, redemptions（核銷頁 /staff/ 使用）
  * 管理員    stats, players, export_players, export_redemptions, staff_list, staff_save
  * ========================================================= */
 declare(strict_types=1);
@@ -50,12 +50,12 @@ case 'me': {
 }
 
 case 'login': {
-    // 快速登入／進度查詢：只輸入手機或 Email，查得到就登入
+    // 快速登入／進度查詢：只輸入手機號碼，查得到就登入
     require_post();
     rate_limit('plogin:' . client_ip(), 30, 600);
-    [$contact, $type] = normalize_contact(str_in('contact', 191));
-    if (!$type) fail(400, 'invalid_contact', '請填寫正確的手機號碼（09 開頭共 10 碼）或 Email');
-    $id = q("SELECT id FROM players WHERE contact = ?", [$contact])->fetchColumn();
+    $phone = normalize_phone(str_in('phone', 30));
+    if (!$phone) fail(400, 'invalid_phone', '請填寫正確的手機號碼（09 開頭共 10 碼）');
+    $id = q("SELECT id FROM players WHERE phone = ?", [$phone])->fetchColumn();
     if (!$id) ok(['player' => null]);
     login_player((int)$id);
     ok(['player' => player_state((int)$id)]);
@@ -64,19 +64,21 @@ case 'login': {
 case 'register': {
     require_post();
     $in = input();
-    [$contact, $type] = normalize_contact(str_in('contact', 191));
+    $phone = normalize_phone(str_in('phone', 30));
+    $email = normalize_email(str_in('email', 191));
     $name = str_in('name', 20);
     $gender = str_in('gender', 10);
     $age = str_in('age', 20);
     $city = str_in('city', 20);
-    if (!$type) fail(400, 'invalid_contact', '請填寫正確的手機號碼（09 開頭共 10 碼）或 Email');
+    if (!$phone) fail(400, 'invalid_phone', '請填寫正確的手機號碼（09 開頭共 10 碼）');
+    if ($email === null) fail(400, 'invalid_email', 'Email 格式不正確（不想填可以留空）');
     if ($name === '') fail(400, 'invalid_name', '請填寫姓名或暱稱');
     if (!in_array($gender, GENDERS, true)) fail(400, 'invalid_gender', '請選擇性別');
     if (!in_array($age, AGES, true)) fail(400, 'invalid_age', '請選擇年齡');
     if (!in_array($city, CITIES, true)) fail(400, 'invalid_city', '請選擇居住縣市');
     if (($in['agree'] ?? false) !== true) fail(400, 'not_agreed', '請勾選同意隱私權宣告');
 
-    $existing = q("SELECT id FROM players WHERE contact = ?", [$contact])->fetchColumn();
+    $existing = q("SELECT id FROM players WHERE phone = ?", [$phone])->fetchColumn();
     if ($existing) {
         login_player((int)$existing);
         ok(['player' => player_state((int)$existing), 'existing' => true]);
@@ -85,14 +87,14 @@ case 'register': {
 
     for ($i = 0; ; $i++) {
         try {
-            q("INSERT INTO players (name, contact, contact_type, gender, age_range, city, redeem_code, agreed_at)
+            q("INSERT INTO players (name, phone, email, gender, age_range, city, redeem_code, agreed_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, NOW())",
-              [$name, $contact, $type, $gender, $age, $city, random_code()]);
+              [$name, $phone, $email === '' ? null : $email, $gender, $age, $city, random_code()]);
             break;
         } catch (PDOException $e) {
             if ($e->getCode() !== '23000' || $i >= 5) throw $e;
-            // 手機/Email 剛好被同時報名 → 直接登入；否則是兌換碼撞號 → 重產一次
-            $existing = q("SELECT id FROM players WHERE contact = ?", [$contact])->fetchColumn();
+            // 同一支手機剛好同時報名 → 直接登入；否則是兌換碼撞號 → 重產一次
+            $existing = q("SELECT id FROM players WHERE phone = ?", [$phone])->fetchColumn();
             if ($existing) { login_player((int)$existing); ok(['player' => player_state((int)$existing), 'existing' => true]); }
         }
     }
@@ -198,6 +200,10 @@ case 'staff_login': {
     if (!$s || !password_verify((string)(input()['password'] ?? ''), $s['password_hash'])) {
         fail(401, 'bad_credentials', '帳號或密碼錯誤');
     }
+    // 後台（/admin/）只給管理員登入；工作人員帳號請用核銷頁（/staff/）
+    if (str_in('area', 10) === 'admin' && $s['role'] !== 'admin') {
+        fail(403, 'staff_use_scanner', '工作人員帳號請到核銷頁登入');
+    }
     if (password_needs_rehash($s['password_hash'], PASSWORD_DEFAULT)) {
         $s['password_hash'] = password_hash((string)input()['password'], PASSWORD_DEFAULT);
         q("UPDATE staff SET password_hash = ? WHERE id = ?", [$s['password_hash'], $s['id']]);
@@ -292,13 +298,13 @@ case 'redemptions': {
     if ($mine) { $where[] = 'r.staff_id = ?'; $params[] = $staff['id']; }
     $kw = trim((string)($_GET['q'] ?? ''));
     if ($kw !== '') {
-        $where[] = '(p.name LIKE ? OR p.contact LIKE ? OR p.redeem_code LIKE ?)';
+        $where[] = '(p.name LIKE ? OR p.phone LIKE ? OR p.redeem_code LIKE ?)';
         $like = '%' . like_escape($kw) . '%';
         array_push($params, $like, $like, $like);
     }
     $w = $where ? 'WHERE ' . implode(' AND ', $where) : '';
     $total = (int)q("SELECT COUNT(*) FROM redemptions r JOIN players p ON p.id = r.player_id $w", $params)->fetchColumn();
-    $rows = q("SELECT p.redeem_code AS code, p.name, p.contact, UNIX_TIMESTAMP(r.redeemed_at) AS at,
+    $rows = q("SELECT p.redeem_code AS code, p.name, p.phone, UNIX_TIMESTAMP(r.redeemed_at) AS at,
                       s.display_name AS staff, r.staff_id
                FROM redemptions r JOIN players p ON p.id = r.player_id LEFT JOIN staff s ON s.id = r.staff_id
                $w ORDER BY r.redeemed_at DESC, r.id DESC LIMIT $limit OFFSET $offset", $params)->fetchAll();
@@ -306,7 +312,7 @@ case 'redemptions': {
     ok(['total' => $total, 'page' => $page, 'pageSize' => $limit, 'rows' => array_map(function ($r) use ($isAdmin) {
         return [
             'code' => $r['code'], 'name' => $r['name'],
-            'contact' => $isAdmin ? $r['contact'] : mask_contact($r['contact']),
+            'phone' => $isAdmin ? $r['phone'] : mask_phone($r['phone']),
             'at' => ms($r['at']), 'staff' => $r['staff'], 'staffId' => $r['staff_id'] === null ? null : (int)$r['staff_id'],
         ];
     }, $rows)]);
@@ -350,7 +356,7 @@ case 'players': {
     $rows = q(player_select_sql() . " $w ORDER BY p.id DESC LIMIT $limit OFFSET $offset", $params)->fetchAll();
     ok(['total' => $total, 'page' => $page, 'pageSize' => $limit, 'rows' => array_map(function ($r) {
         return [
-            'id' => (int)$r['id'], 'name' => $r['name'], 'contact' => $r['contact'],
+            'id' => (int)$r['id'], 'name' => $r['name'], 'phone' => $r['phone'], 'email' => $r['email'] ?? '',
             'gender' => $r['gender'], 'age' => $r['age_range'], 'city' => $r['city'],
             'code' => $r['redeem_code'], 'createdAt' => ms($r['created']), 'points' => (int)$r['points'],
             'tasks' => $r['task_list'] === null ? [] : array_map('intval', explode(',', $r['task_list'])),
@@ -365,10 +371,10 @@ case 'export_players': {
     $need = (int)cfg('required_points', 5);
     $st = q(player_select_sql() . " $w ORDER BY p.id", $params);
     csv_start('玩家資料');
-    csv_row(['編號', '姓名或暱稱', '手機或Email', '性別', '年齡', '居住縣市', '報名時間', '點數', '已完成關卡', "是否集滿{$need}點", '兌換碼', '核銷時間', '核銷人員']);
+    csv_row(['編號', '姓名或暱稱', '手機號碼', 'Email', '性別', '年齡', '居住縣市', '報名時間', '點數', '已完成關卡', "是否集滿{$need}點", '兌換碼', '核銷時間', '核銷人員']);
     while ($r = $st->fetch()) {
         csv_row([
-            $r['id'], $r['name'], $r['contact'], $r['gender'], $r['age_range'], $r['city'], fmt_time($r['created']),
+            $r['id'], $r['name'], csv_phone($r['phone']), $r['email'] ?? '', $r['gender'], $r['age_range'], $r['city'], fmt_time($r['created']),
             $r['points'], $r['task_list'] === null ? '' : str_replace(',', '、', $r['task_list']),
             (int)$r['points'] >= $need ? '是' : '否', $r['redeem_code'], fmt_time($r['redeemed_at']), $r['redeemed_by'] ?? '',
         ]);
@@ -378,12 +384,12 @@ case 'export_players': {
 
 case 'export_redemptions': {
     require_staff('admin');
-    $st = q("SELECT p.redeem_code, p.name, p.contact, UNIX_TIMESTAMP(r.redeemed_at) AS at, s.display_name, s.username
+    $st = q("SELECT p.redeem_code, p.name, p.phone, UNIX_TIMESTAMP(r.redeemed_at) AS at, s.display_name, s.username
              FROM redemptions r JOIN players p ON p.id = r.player_id LEFT JOIN staff s ON s.id = r.staff_id
              ORDER BY r.redeemed_at");
     csv_start('核銷紀錄');
-    csv_row(['兌換碼', '姓名或暱稱', '手機或Email', '核銷時間', '核銷人員', '核銷帳號']);
-    while ($r = $st->fetch()) csv_row([$r['redeem_code'], $r['name'], $r['contact'], fmt_time($r['at']), $r['display_name'] ?? '', $r['username'] ?? '']);
+    csv_row(['兌換碼', '姓名或暱稱', '手機號碼', '核銷時間', '核銷人員', '核銷帳號']);
+    while ($r = $st->fetch()) csv_row([$r['redeem_code'], $r['name'], csv_phone($r['phone']), fmt_time($r['at']), $r['display_name'] ?? '', $r['username'] ?? '']);
     exit;
 }
 
@@ -449,7 +455,7 @@ function need_player(): int
 /** 前端用的玩家資料：已完成關卡、答錯冷卻中的關卡 */
 function player_state(int $id): ?array
 {
-    $p = q("SELECT id, name, contact FROM players WHERE id = ?", [$id])->fetch();
+    $p = q("SELECT id, name, phone FROM players WHERE id = ?", [$id])->fetch();
     if (!$p) return null;
     $done = [];
     foreach (q("SELECT task_id, UNIX_TIMESTAMP(completed_at) AS t FROM player_tasks WHERE player_id = ? ORDER BY completed_at, task_id", [$id]) as $r) {
@@ -466,7 +472,7 @@ function player_state(int $id): ?array
     }
     return [
         'name' => $p['name'],
-        'contact' => mask_contact($p['contact']),
+        'phone' => mask_phone($p['phone']),
         'points' => count($done),
         'done' => (object)$done,
         'cooldown' => (object)$cooldown,
@@ -478,13 +484,13 @@ function code_status(string $raw): array
 {
     $code = parse_code($raw);
     if (!$code) return ['status' => 'invalid', 'code' => mb_substr(trim($raw), 0, 40)];
-    $p = q("SELECT p.name, p.contact, (SELECT COUNT(*) FROM player_tasks WHERE player_id = p.id) AS points,
+    $p = q("SELECT p.name, p.phone, (SELECT COUNT(*) FROM player_tasks WHERE player_id = p.id) AS points,
                    UNIX_TIMESTAMP(r.redeemed_at) AS at, s.display_name AS staff
             FROM players p LEFT JOIN redemptions r ON r.player_id = p.id LEFT JOIN staff s ON s.id = r.staff_id
             WHERE p.redeem_code = ?", [$code])->fetch();
     if (!$p) return ['status' => 'invalid', 'code' => $code];
     $need = (int)cfg('required_points', 5);
-    $base = ['code' => $code, 'player' => ['name' => $p['name'], 'contact' => mask_contact($p['contact']), 'points' => (int)$p['points']]];
+    $base = ['code' => $code, 'player' => ['name' => $p['name'], 'phone' => mask_phone($p['phone']), 'points' => (int)$p['points']]];
     if ($p['at'] !== null) return ['status' => 'used', 'at' => ms($p['at']), 'by' => $p['staff']] + $base;
     if ((int)$p['points'] < $need) return ['status' => 'not_qualified', 'need' => $need] + $base;
     $s = q("SELECT total, redeemed FROM stock WHERE id = 1")->fetch();
@@ -530,9 +536,9 @@ function player_filter(): array
     $params = [];
     $kw = trim((string)($_GET['q'] ?? ''));
     if ($kw !== '') {
-        $where[] = '(p.name LIKE ? OR p.contact LIKE ? OR p.redeem_code LIKE ?)';
+        $where[] = '(p.name LIKE ? OR p.phone LIKE ? OR p.email LIKE ? OR p.redeem_code LIKE ?)';
         $like = '%' . like_escape($kw) . '%';
-        array_push($params, $like, $like, $like);
+        array_push($params, $like, $like, $like, $like);
     }
     $need = (int)cfg('required_points', 5);
     $count = '(SELECT COUNT(*) FROM player_tasks WHERE player_id = p.id)';
@@ -546,7 +552,7 @@ function player_filter(): array
 
 function player_select_sql(): string
 {
-    return "SELECT p.id, p.name, p.contact, p.gender, p.age_range, p.city, p.redeem_code,
+    return "SELECT p.id, p.name, p.phone, p.email, p.gender, p.age_range, p.city, p.redeem_code,
                    UNIX_TIMESTAMP(p.created_at) AS created,
                    (SELECT COUNT(*) FROM player_tasks WHERE player_id = p.id) AS points,
                    (SELECT GROUP_CONCAT(task_id ORDER BY task_id) FROM player_tasks WHERE player_id = p.id) AS task_list,
@@ -568,6 +574,12 @@ function csv_start(string $name): void
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
     echo "\xEF\xBB\xBF"; // BOM，讓 Excel 正確顯示中文
+}
+
+/** 手機號碼加上橫線，避免 Excel 把開頭的 0 吃掉 */
+function csv_phone(string $p): string
+{
+    return preg_match('/^09\d{8}$/', $p) ? substr($p, 0, 4) . '-' . substr($p, 4, 3) . '-' . substr($p, 7) : $p;
 }
 
 function csv_row(array $cells): void

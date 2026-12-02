@@ -57,7 +57,7 @@
   /* ---------------- 四步驟玩法說明彈窗 ---------------- */
   function howToPlay() {
     const steps = [
-      ['掃碼登入', '#E5483B', `掃描活動 QR Code 或點選網站連結進入活動網頁，輸入手機號碼或 Email 與基本資料，就能開始。`],
+      ['掃碼登入', '#E5483B', `掃描活動 QR Code 或點選網站連結進入活動網頁，輸入手機號碼與基本資料，就能開始。`],
       ['找線索', '#2F7BE0', `依五大國家語言關卡的提示前往指定地點，觀察現場的文字、圖像、顏色、數字或環境線索。`],
       ['答題集點', '#F2A516', `在網頁上選出正確答案，每答對一關獲得 1 點。集滿 ${need()} 點，系統自動產生專屬兌換 QR Code。`],
       ['現場換獎', '#12A38A', `${cfg.redeem.date} 至${cfg.redeem.place}出示 QR Code，由工作人員核銷後兌換專屬紀念品乙份（限量 ${cfg.prizeTotal} 份）。`],
@@ -94,7 +94,7 @@
         <div class="text-sm leading-relaxed space-y-3 max-h-[60vh] overflow-y-auto pr-1">
           <p>${esc(cfg.organizer)}（以下稱主辦單位）為辦理「${esc(cfg.eventName)}」活動，依個人資料保護法規定，向您告知下列事項：</p>
           <p><b>一、蒐集目的</b><br>活動參與紀錄、紀念品兌換資格確認與核銷、活動成效統計分析。</p>
-          <p><b>二、蒐集之個人資料類別</b><br>姓名或暱稱、手機號碼或電子郵件、性別、年齡層、居住縣市，以及您在活動中的闖關與兌換紀錄。</p>
+          <p><b>二、蒐集之個人資料類別</b><br>姓名或暱稱、手機號碼、電子郵件（選填）、性別、年齡層、居住縣市，以及您在活動中的闖關與兌換紀錄。</p>
           <p><b>三、利用期間、地區、對象及方式</b><br>自您填寫資料起至活動結束後六個月止，由主辦單位及受其委託辦理本活動之單位，於中華民國境內以前述目的之必要範圍內利用；統計結果僅以去識別化方式呈現。</p>
           <p><b>四、您的權利</b><br>您可向主辦單位請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用，或刪除您的個人資料。</p>
           <p><b>五、不提供資料之影響</b><br>您可自由選擇是否提供資料；若不提供，將無法參加本活動之集點與兌換。</p>
@@ -105,7 +105,8 @@
   }
 
   /* ---------------- 快速登入／進度查詢表單 ----------------
-   * 先輸入手機或 Email：查得到就直接登入；查不到就展開基本資料欄位完成報名。
+   * 先輸入手機號碼：查得到就直接登入；查不到就展開基本資料欄位完成報名。
+   * 一支手機只能參加一次；Email 是基本資料裡的選填欄位。
    * onDone(player, { existing })
    */
   function joinWidget(container, { onDone }) {
@@ -114,8 +115,8 @@
     container.innerHTML = `
       <form class="space-y-4" novalidate>
         <div>
-          <label class="font-bold text-sm" for="j-contact">手機號碼或 Email <b class="text-brick">*</b></label>
-          <input id="j-contact" name="contact" class="field mt-1" autocomplete="email" inputmode="email" placeholder="0912345678 或 name@example.com">
+          <label class="font-bold text-sm" for="j-phone">手機號碼 <b class="text-brick">*</b></label>
+          <input id="j-phone" name="phone" type="tel" class="field mt-1" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
           <p class="text-xs text-ink/60 mt-1" data-tip>已參加過的朋友，輸入後即可查詢進度、繼續遊戲。</p>
         </div>
         <div data-more hidden class="space-y-4">
@@ -123,6 +124,10 @@
           <div>
             <label class="font-bold text-sm" for="j-name">姓名或暱稱 <b class="text-brick">*</b></label>
             <input id="j-name" name="name" class="field mt-1" maxlength="20" autocomplete="nickname" placeholder="兌換時將核對此名稱">
+          </div>
+          <div>
+            <label class="font-bold text-sm" for="j-email">Email <span class="font-medium text-ink/60">（選填）</span></label>
+            <input id="j-email" name="email" type="email" class="field mt-1" maxlength="191" autocomplete="email" inputmode="email" placeholder="name@example.com">
           </div>
           <fieldset>
             <legend class="font-bold text-sm">性別 <b class="text-brick">*</b></legend>
@@ -161,16 +166,16 @@
       e.preventDefault();
       if (busy) return;
       const fd = Object.fromEntries(new FormData(el));
-      const contact = MLB.normalizeContact(fd.contact);
+      const phone = MLB.normalizePhone(fd.phone);
       el.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
       const mark = name => el.querySelector(`[name=${name}]`)?.classList.add('invalid');
-      if (!MLB.isValidContact(contact)) { mark('contact'); return fail('請填寫正確的手機號碼（09 開頭共 10 碼）或 Email'); }
+      if (!MLB.isValidPhone(phone)) { mark('phone'); return fail('請填寫正確的手機號碼（09 開頭共 10 碼）'); }
 
       busy = true;
       try {
-        // 第一步：只有手機／Email → 查詢是否已參加
+        // 第一步：只有手機號碼 → 查詢是否已參加
         if (more.hidden) {
-          const p = await MLB.api.login(contact);
+          const p = await MLB.api.login(phone);
           if (p) return onDone(p, { existing: true });
           more.hidden = false;
           btn.textContent = '開始闖關 ▶';
@@ -180,11 +185,13 @@
         }
         // 第二步：基本資料 → 報名
         if (!fd.name?.trim()) { mark('name'); return fail('請填寫姓名或暱稱'); }
+        const email = (fd.email || '').trim().toLowerCase();
+        if (email && !MLB.isValidEmail(email)) { mark('email'); return fail('Email 格式不正確（不想填可以留空）'); }
         if (!fd.gender) return fail('請選擇性別');
         if (!fd.age) { mark('age'); return fail('請選擇年齡'); }
         if (!fd.city) { mark('city'); return fail('請選擇居住縣市'); }
         if (!fd.agree) return fail('請勾選同意隱私權宣告');
-        const { player, existing } = await MLB.api.register({ name: fd.name.trim(), contact, gender: fd.gender, age: fd.age, city: fd.city });
+        const { player, existing } = await MLB.api.register({ name: fd.name.trim(), phone, email, gender: fd.gender, age: fd.age, city: fd.city });
         onDone(player, { existing });
       } catch (err) {
         console.error(err);

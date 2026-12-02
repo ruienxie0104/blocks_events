@@ -4,6 +4,13 @@ Options -Indexes
 # 開發用檔案不能從網址讀取：.env、.git 等隱藏檔（保留 .well-known 給 SSL 憑證驗證）
 RedirectMatch 404 "/\.(?!well-known/)"
 
+# 網頁、程式、樣式每次都向伺服器確認是否有新版（沒變只回 304，不會重新下載），改版後玩家立即拿到新版
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|js|css)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+
 # 說明文件、Docker 與資料庫腳本也不需要公開
 <FilesMatch "\.(md|yml|yaml|sh|sql|example)$">
   <IfModule mod_authz_core.c>

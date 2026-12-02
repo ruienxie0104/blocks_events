@@ -20,7 +20,7 @@ function note(string $m): void { echo "  ! {$m}\n"; }
 
 /* 每個資料表必須有的欄位（與 database/schema.sql 一致） */
 $expected = [
-    'players'       => ['id', 'name', 'contact', 'contact_type', 'gender', 'age_range', 'city', 'redeem_code', 'agreed_at', 'created_at', 'last_seen_at'],
+    'players'       => ['id', 'name', 'phone', 'email', 'gender', 'age_range', 'city', 'redeem_code', 'agreed_at', 'created_at', 'last_seen_at'],
     'task_attempts' => ['id', 'player_id', 'task_id', 'choice', 'is_correct', 'created_at'],
     'player_tasks'  => ['player_id', 'task_id', 'completed_at'],
     'staff'         => ['id', 'username', 'display_name', 'password_hash', 'role', 'is_active', 'last_login_at', 'created_at'],

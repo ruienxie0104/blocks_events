@@ -56,7 +56,7 @@
       <span class="truncate max-w-[6.5rem]">👤 ${esc(me.name)}</span>
       <button class="btn btn-white btn-sm" id="logout">登出</button>`;
     box.querySelector('#logout').onclick = async () => {
-      if (!confirm('確定要登出嗎？\n之後輸入相同的手機號碼或 Email 即可繼續。')) return;
+      if (!confirm('確定要登出嗎？\n之後輸入相同的手機號碼即可繼續。')) return;
       await api.logout();
       go('#/');
     };

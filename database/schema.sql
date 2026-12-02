@@ -13,13 +13,13 @@
 SET NAMES utf8mb4;
 
 -- ---------------------------------------------------------
--- 玩家（以手機號碼或 Email 識別）
+-- 玩家（以手機號碼識別，同一支手機只能參加一次）
 -- ---------------------------------------------------------
 CREATE TABLE IF NOT EXISTS players (
   id            INT UNSIGNED NOT NULL AUTO_INCREMENT,
   name          VARCHAR(50)  NOT NULL                 COMMENT '姓名或暱稱',
-  contact       VARCHAR(191) NOT NULL                 COMMENT '手機（純數字）或 Email（小寫），作為登入識別',
-  contact_type  ENUM('phone','email') NOT NULL,
+  phone         VARCHAR(20)  NOT NULL                 COMMENT '手機號碼（09 開頭 10 碼），作為登入識別',
+  email         VARCHAR(191) NULL                     COMMENT 'Email（選填，小寫）',
   gender        VARCHAR(10)  NOT NULL,
   age_range     VARCHAR(20)  NOT NULL,
   city          VARCHAR(20)  NOT NULL,
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS players (
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_seen_at  DATETIME     NULL,
   PRIMARY KEY (id),
-  UNIQUE KEY uq_players_contact (contact),
+  UNIQUE KEY uq_players_phone (phone),
   UNIQUE KEY uq_players_code (redeem_code),
   KEY idx_players_created (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

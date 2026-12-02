@@ -14,13 +14,16 @@
 |---|---|---|
 | `/` | 首頁：主視覺、活動期間、玩法說明彈窗、快速登入／進度查詢、導流卡、頁尾 | 民眾 |
 | `/play.html` | 集章主控台、10 個選擇題關卡、答題回饋、兌換 QR Code 與核銷狀態 | 民眾 |
-| `/admin/` | 後台：現場掃碼核銷、活動數據、玩家資料（查看與下載）、核銷紀錄、帳號管理 | 工作人員、管理員 |
+| `/staff/` | 現場核銷頁（手機用）：掃碼或輸入兌換碼核銷、即時庫存 | 工作人員 |
+| `/admin/` | 後台：活動數據、玩家資料（查看與下載）、核銷紀錄、帳號管理 | 主辦單位管理員 |
 | `/api/index.php` | 後端 API（前台與後台都透過它存取資料庫） | — |
 
-後台帳號分兩種權限：
+帳號分兩種權限，各自使用不同的頁面：
 
-- **工作人員**：只能使用「現場核銷」，可在 10 分鐘內撤銷自己按錯的核銷。
-- **管理員**：全部功能，包含即時查看與下載玩家資料、核銷紀錄、統計，以及新增或停用帳號。
+- **工作人員**：只能登入核銷頁 `/staff/`，負責掃碼核銷與查看庫存，可在 10 分鐘內撤銷自己按錯的核銷。看不到玩家資料與統計，也無法登入後台。
+- **管理員**（主辦單位）：登入後台 `/admin/`，即時查看與下載玩家資料、核銷紀錄、統計，以及新增或停用帳號。需要時也可以登入核銷頁幫忙核銷。
+
+玩家以**手機號碼**登入，一支手機只能參加一次；Email 是報名時的選填欄位。
 
 ## 檔案
 
@@ -38,7 +41,9 @@
 | `docker-compose.yml`、`docker/`、`.env.example` | 本機 Docker 開發環境（正式主機不需要） |
 | `js/config.js` | 前台顯示文字：活動名稱、期間、兌換日期地點、主辦單位、官網網址、客服 |
 | `js/api.js` | 前台呼叫 API 的程式 |
+| `staff/` | 現場核銷頁 |
 | `admin/` | 後台頁面 |
+| `js/backoffice.js` | 核銷頁與後台共用的登入、改密碼 |
 
 ## 部署步驟
 
@@ -104,7 +109,7 @@ sudo bash database/install.sh
 php api/tools/create_admin.php admin "管理員名稱"
 ```
 
-之後的工作人員帳號，由管理員在後台「帳號管理」新增。
+之後的工作人員帳號，由管理員在後台「帳號管理」新增，工作人員再用該帳號登入 `/staff/`。
 
 ### 4. 主機設定注意事項
 
@@ -145,7 +150,7 @@ location ~ \.(md|yml|yaml|sh|sql|example)$ { deny all; }
 
 | 關 | 答案 | 關 | 答案 |
 |---|---|---|---|
-| 1 | B 三个 | 6 | C masalu |
+| 1 | B 三個 | 6 | C masalu |
 | 2 | C 白色 | 7 | B 汝好 |
 | 3 | B 承蒙你 | 8 | B 四面 |
 | 4 | D 食飽吂 | 9 | C 謝謝 |
@@ -158,7 +163,9 @@ location ~ \.(md|yml|yaml|sh|sql|example)$ { deny all; }
 - 核銷以資料庫交易處理：同一張兌換券不能重複領取，多台手機同時核銷也不會超過庫存。
 - 選擇題答錯後須等待（預設 30 秒），伺服器端強制執行。
 - 後台密碼以 bcrypt 雜湊保存；登入錯誤過多會暫時鎖定；修改密碼或停用帳號後，舊的登入立即失效。
-- 玩家以手機或 Email 登入（依架構說明書，不設密碼），所以知道某人手機號碼的人可以看到他的進度與兌換碼。兌換時工作人員會看到玩家姓名以供核對。
+- 玩家以手機號碼登入（不設密碼），同一支手機只能報名一次。知道某人手機號碼的人可以看到他的進度與兌換碼；兌換時工作人員會看到玩家姓名與遮蔽後的手機號碼以供核對。
+- 工作人員帳號無法登入後台，也無法透過 API 讀取玩家資料或下載檔案。
+- 網頁、程式與樣式設定為每次向伺服器確認新版（`.htaccess`），改版後玩家不會卡在舊版。
 
 ## 本機開發（Docker）
 
@@ -174,6 +181,7 @@ docker compose up -d --build
 
 - 網站：http://localhost:8090
 - 後台：http://localhost:8090/admin/ ，第一次開啟會出現「建立第一個管理員」，設定金鑰是 `.env` 裡的 `SETUP_KEY`。
+- 核銷頁：http://localhost:8090/staff/ ，用管理員在後台建立的工作人員帳號登入。
 - 資料庫：`127.0.0.1:3307`，帳號 `blocks`，密碼是 `.env` 的 `DB_PASSWORD`（可用 TablePlus、MySQL Workbench 連線）。
 - phpMyAdmin（選用）：`docker compose --profile tools up -d` 後開 http://localhost:8091 。
 
@@ -182,11 +190,11 @@ docker compose up -d --build
 | 要做什麼 | 指令 |
 |---|---|
 | 檢查資料庫 | `docker compose exec web php api/tools/check_db.php` |
-| 命令列建立帳號 | `docker compose exec web php api/tools/create_admin.php admin "管理員"` |
+| 命令列建立帳號 | `docker compose exec web php api/tools/create_admin.php admin "管理員"`（工作人員帳號在最後加 `staff`） |
 | 看記錄 | `docker compose logs -f` |
 | 停止（資料保留） | `docker compose down` |
 | 清空資料庫重新建立 | `docker compose down -v` 之後再 `docker compose up -d` |
 
-埠號、密碼都在 `.env`，8090 被占用時改 `WEB_PORT`。要用同網段的手機連線，把 `WEB_BIND` 改成 `0.0.0.0`（手機相機掃碼仍需 https）。
+埠號、密碼都在 `.env`，8090 被佔用時改 `WEB_PORT`。要用同網段的手機連線，把 `WEB_BIND` 改成 `0.0.0.0`（手機相機掃碼仍需 https）。
 
 不用 Docker 也可以：自備 PHP 8 與 MySQL，`api/config.php` 指向你的資料庫，再執行 `php -S 127.0.0.1:8650 -t .`。

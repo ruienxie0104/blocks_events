@@ -245,24 +245,25 @@ function parse_code(string $raw): ?string
     return strlen($s) === 10 ? substr($s, 0, 6) . '-' . substr($s, 6) : null;
 }
 
-function normalize_contact(string $c): array
+/** 手機號碼統一成 09 開頭 10 碼（可接受空白、橫線、+886 開頭），不正確回傳 null */
+function normalize_phone(string $raw): ?string
 {
-    $c = trim($c);
-    if (strpos($c, '@') !== false) {
-        $c = mb_strtolower($c);
-        return [$c, filter_var($c, FILTER_VALIDATE_EMAIL) ? 'email' : null];
-    }
-    $digits = preg_replace('/\D/', '', $c);
-    return [$digits, preg_match('/^09\d{8}$/', $digits) ? 'phone' : null];
+    $d = preg_replace('/\D/', '', $raw);
+    if (preg_match('/^8869\d{8}$/', $d)) $d = '0' . substr($d, 3);
+    return preg_match('/^09\d{8}$/', $d) ? $d : null;
 }
 
-function mask_contact(string $c): string
+/** Email 轉小寫；空字串代表沒填，格式不正確回傳 null */
+function normalize_email(string $raw): ?string
 {
-    if (strpos($c, '@') !== false) {
-        [$u, $d] = explode('@', $c, 2);
-        return mb_substr($u, 0, 1) . str_repeat('*', max(2, mb_strlen($u) - 1)) . '@' . $d;
-    }
-    return substr($c, 0, 4) . '***' . substr($c, -3);
+    $e = mb_strtolower(trim($raw));
+    if ($e === '') return '';
+    return (strlen($e) <= 191 && filter_var($e, FILTER_VALIDATE_EMAIL)) ? $e : null;
+}
+
+function mask_phone(string $p): string
+{
+    return substr($p, 0, 4) . '***' . substr($p, -3);
 }
 
 /** 毫秒時間戳（給前端），null 保持 null */

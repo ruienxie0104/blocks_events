@@ -75,7 +75,7 @@
       <div class="max-w-md mx-auto px-4 py-14">
         <h2 class="text-2xl font-black mb-6 flex items-center gap-3"><span class="lang-chip bg-brick">登</span>快速登入／進度查詢</h2>
         <div class="brick studs p-5 sm:p-6" id="login-box"></div>
-        <p class="mt-4 text-xs text-ink/60 text-center leading-relaxed">以手機號碼或 Email 作為登入紀錄，免註冊帳號、免下載 App。</p>
+        <p class="mt-4 text-xs text-ink/60 text-center leading-relaxed">以手機號碼作為登入紀錄，免註冊帳號、免下載 App。</p>
       </div>
     </section>
 
@@ -262,7 +262,7 @@
             ${ready ? `<a href="play.html#/redeem" class="btn btn-red text-lg">🎁 查看兌換 QR Code</a>` : ''}
             <a href="play.html" class="btn ${ready ? 'btn-white' : 'btn-red text-lg'}">${pts ? '繼續闖關 ▶' : '開始闖關 ▶'}</a>
           </div>
-          <p class="mt-4 text-center text-sm"><button type="button" id="switch" class="underline underline-offset-4 text-ink/70">不是你？換一個手機／Email</button></p>`;
+          <p class="mt-4 text-center text-sm"><button type="button" id="switch" class="underline underline-offset-4 text-ink/70">不是你？換一個手機號碼</button></p>`;
         box.querySelector('#switch').onclick = async () => { await api.logout(); showLogin(); setCta(false); };
         setCta(true);
       }

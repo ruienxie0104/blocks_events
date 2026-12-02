@@ -6,17 +6,16 @@ window.MLB = window.MLB || {};
 
 (function (MLB) {
 
-  /* ---------------- 聯絡方式 ---------------- */
-  function normalizeContact(c) {
-    c = String(c || '').trim();
-    if (c.includes('@')) return c.toLowerCase();
-    return c.replace(/[^\d]/g, '');
+  /* ---------------- 手機號碼與 Email ---------------- */
+  /** 統一成 09 開頭 10 碼（可接受空白、橫線、+886 開頭） */
+  function normalizePhone(p) {
+    let d = String(p || '').replace(/\D/g, '');
+    if (/^8869\d{8}$/.test(d)) d = '0' + d.slice(3);
+    return d;
   }
 
-  function isValidContact(c) {
-    if (c.includes('@')) return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c);
-    return /^09\d{8}$/.test(c);
-  }
+  const isValidPhone = p => /^09\d{8}$/.test(p);
+  const isValidEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 
   /* ---------------- 等角積木繪圖（SVG） ---------------- */
   function shade(hex, amt) {
@@ -79,7 +78,7 @@ window.MLB = window.MLB || {};
   const points = p => (p ? Object.keys(p.done || {}).length : 0);
 
   Object.assign(MLB, {
-    normalizeContact, isValidContact,
+    normalizePhone, isValidPhone, isValidEmail,
     isoSVG, towers, shade, esc, fmtTime, lang, task, points,
   });
 })(window.MLB);
