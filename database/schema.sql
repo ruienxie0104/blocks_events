@@ -1,13 +1,13 @@
 -- =========================================================
 -- 母語積木城市採集：MySQL 資料表
--- MySQL 5.7.8+ / 8.x，字元集 utf8mb4
+-- MySQL 5.7.8+ / 8.x，或 MariaDB 10.2+，字元集 utf8mb4
 --
--- 使用方式：
---   1. 先建立資料庫（名稱可自訂）：
---        CREATE DATABASE blocks_events CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
---   2. 在該資料庫執行本檔：
---        mysql -u 帳號 -p blocks_events < database/schema.sql
---   3. 依 README 建立第一個管理員帳號。
+-- 建議用 database/install.sh 建立（會一併建立資料庫、網站帳號並驗證）。
+-- 手動匯入：先建立資料庫，再在該資料庫執行本檔（phpMyAdmin 的「匯入」也可以）：
+--   CREATE DATABASE blocks_events CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+--   mysql -u 帳號 -p blocks_events < database/schema.sql
+--
+-- 本檔可以重複執行：已存在的資料表與資料都會保留。
 -- =========================================================
 
 SET NAMES utf8mb4;

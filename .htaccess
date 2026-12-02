@@ -1,0 +1,16 @@
+# 不列出資料夾內容
+Options -Indexes
+
+# 開發用檔案不能從網址讀取：.env、.git 等隱藏檔（保留 .well-known 給 SSL 憑證驗證）
+RedirectMatch 404 "/\.(?!well-known/)"
+
+# 說明文件、Docker 與資料庫腳本也不需要公開
+<FilesMatch "\.(md|yml|yaml|sh|sql|example)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>

@@ -5,9 +5,11 @@
  * config.php 含有密碼，已列入 .gitignore，不會上傳到 GitHub。
  * ========================================================= */
 return [
-    /* MySQL 連線 */
+    /* MySQL 連線
+       host：網站與資料庫同一台時用 'localhost'（socket 連線）或 '127.0.0.1'（TCP 連線），
+             database/install.sh 會把兩種帳號都建立；資料庫在另一台時填該主機位址。 */
     'db' => [
-        'host' => '127.0.0.1',
+        'host' => 'localhost',
         'port' => 3306,
         'name' => 'blocks_events',
         'user' => 'blocks',

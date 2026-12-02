@@ -34,7 +34,8 @@ function cfg(string $key, $default = null)
 {
     static $c = null;
     if ($c === null) {
-        $file = MLB_API_DIR . '/config.php';
+        // 預設讀 api/config.php；Docker 開發環境用環境變數 MLB_CONFIG 指到 docker/config.docker.php
+        $file = getenv('MLB_CONFIG') ?: MLB_API_DIR . '/config.php';
         if (!is_file($file)) fail(500, 'not_configured', '伺服器尚未設定（缺少 api/config.php）');
         $c = require $file;
     }

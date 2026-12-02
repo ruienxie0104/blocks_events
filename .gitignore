@@ -3,3 +3,6 @@
 
 # 後端設定檔含資料庫密碼，不上傳
 api/config.php
+
+# Docker 開發環境的密碼
+.env
