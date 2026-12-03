@@ -6,3 +6,6 @@ api/config.php
 
 # Docker 開發環境的密碼
 .env
+
+# 本機測試帳號密碼
+.test-accounts.txt
