@@ -33,7 +33,7 @@
 | `database/install.sh` | 一鍵建立資料庫、網站帳號、資料表並驗證（有 SSH 的主機） |
 | `database/manual_setup.sql` | 沒有 SSH 時，在 phpMyAdmin 手動建立資料庫與帳號用 |
 | `api/config.sample.php` | 後端設定範本，複製成 `api/config.php` 後填入資料庫帳密 |
-| `api/content.php` | **五大語言與 10 個關卡內容、正確答案**（只在伺服器上，玩家看不到答案） |
+| `api/content.php` | **語言類別與關卡內容、正確答案與解說**（只在伺服器上，玩家答對後才拿到解說） |
 | `api/index.php` | API 主程式 |
 | `api/lib/bootstrap.php` | 共用：資料庫、登入、頻率限制 |
 | `api/tools/create_admin.php` | 命令列建立後台帳號 |
@@ -141,7 +141,7 @@ location ~ \.(md|yml|yaml|sh|sql|example)$ { deny all; }
 
 ### 待提供或確認的內容
 
-- 10 關的正式內容目前全部是**範例**，母語用字請由語言專家確認。
+- 關卡內容已換成正式題目（共 11 關）；第 9、10 題的手語示範圖片待提供，放進 `images/tasks/` 後在 `api/content.php` 填入路徑即可。
 - 主活動官網網址、客服電話與 Email（`js/config.js`）。
 - 隱私權宣告是草稿，請主辦單位或法務確認。
 - 視覺設計：客戶提供主視覺後，替換配色與插圖（`css/style.css`、各頁面）。

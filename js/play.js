@@ -1,6 +1,6 @@
 /* =========================================================
  * 玩家遊戲頁
- *   #/board    數位集章主控台（積木收集盤 + 五大語言關卡列表）
+ *   #/board    數位集章主控台（積木收集盤 + 國家語言關卡列表）
  *   #/task/3   關卡任務與答題頁（選擇題 + 答題回饋彈窗）
  *   #/redeem   獎勵兌換頁（兌換 QR Code + 兌換規則 + 核銷狀態）
  * 資料一律透過 MLB.api 存取。
@@ -100,7 +100,7 @@
           : `<p class="mt-4 text-sm">再答對 <b>${NEED - pts}</b> 關，就會解鎖專屬兌換 QR Code！</p>`}
       </section>
 
-      <h2 class="mt-9 mb-4 text-xl font-black">五大國家語言關卡</h2>
+      <h2 class="mt-9 mb-4 text-xl font-black">國家語言關卡</h2>
       <div class="space-y-6">
         ${languages.map((l, i) => {
           const list = tasks.filter(t => t.lang === l.id);
@@ -120,8 +120,8 @@
                         <span class="no">${t.id}</span>
                         ${done ? `<span class="chip chip-done">✓ 已完成</span>` : `<span class="chip chip-lock">🔒 未解鎖</span>`}
                       </div>
-                      <p class="font-black leading-snug">${esc(t.title)}</p>
-                      <p class="text-xs text-ink/70 leading-snug">📍 ${esc(t.place.name)}</p>
+                      <p class="font-black leading-snug">📍 ${esc(t.title)}</p>
+                      ${t.sub ? `<p class="text-xs text-ink/70 leading-snug">${esc(t.sub)}</p>` : ''}
                     </a>`;
                 }).join('')}
               </div>
@@ -131,22 +131,25 @@
   }
 
   /* ---------------- 3. 關卡任務與答題頁 ---------------- */
-  function learnHTML(t) {
+  /** 答對後才由伺服器提供的解說（me.solved） */
+  function learnHTML(t, me) {
+    const lines = me?.solved?.[t.id]?.explain || [];
+    if (!lines.length) return '';
     const l = lang(t.lang);
     return `
       <div class="brick-sm brick p-4 text-left" style="background:${l.light}">
         <p class="text-sm font-black mb-2">📚 母語詞彙小知識</p>
-        <p class="text-2xl font-black">${esc(t.learn.word)}</p>
-        <p class="text-sm font-bold text-ink/70 mt-1">${esc(t.learn.roman)}</p>
-        <p class="mt-1 text-sm leading-relaxed">${esc(t.learn.meaning)}</p>
+        <ul class="space-y-1.5 text-sm leading-relaxed">${lines.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       </div>`;
   }
+
+  const imgPending = label => `<div class="rounded-lg border-2 border-dashed border-ink/40 bg-white p-4 text-center text-sm text-ink/60">🖼️ ${label}（圖片待提供）</div>`;
 
   function viewTask(me, t) {
     const l = lang(t.lang);
     const done = !!me.done[t.id];
-    const dest = encodeURIComponent(`${t.place.name} ${t.place.address}`);
-    const navUrl = `https://www.google.com/maps/dir/?api=1&destination=${dest}`;
+    const navUrl = t.place.map || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.place.name)}`;
+    const sub = t.sub ? `・${esc(t.sub)}` : '';
     mount(`
       ${backLink}
       <article class="brick overflow-hidden">
@@ -154,7 +157,7 @@
           <div class="flex items-center gap-3 text-white">
             <span class="lang-chip bg-white !text-ink">${l.short}</span>
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-bold opacity-90">${esc(l.name)}・第 ${t.id} 關</p>
+              <p class="text-sm font-bold opacity-90">${esc(l.name)}${sub}・第 ${t.id} 關</p>
               <h1 class="text-2xl font-black">${esc(t.title)}</h1>
             </div>
             <span id="status-chip">${done ? `<span class="chip chip-done !text-ink">✓ 已完成</span>` : ''}</span>
@@ -165,39 +168,49 @@
             <span class="text-2xl" aria-hidden="true">📍</span>
             <div class="flex-1 min-w-0">
               <p class="font-black">${esc(t.place.name)}</p>
-              <p class="text-sm text-ink/70">${esc(t.place.address)}</p>
+              ${t.place.address ? `<p class="text-sm text-ink/70">${esc(t.place.address)}</p>` : ''}
             </div>
             <a href="${navUrl}" target="_blank" rel="noopener" class="btn btn-blue btn-sm shrink-0" aria-label="用 Google Maps 導航到 ${esc(t.place.name)}">🧭 導航</a>
           </div>
-          <div class="rounded-lg border-2 border-ink p-4" style="background:${l.light}">
+          ${t.hint ? `<div class="rounded-lg border-2 border-ink p-4" style="background:${l.light}">
             <p class="text-sm font-black mb-1">💡 輔助提示</p>
             <p class="leading-relaxed">${esc(t.hint)}</p>
-          </div>
+          </div>` : ''}
           <div>
             <p class="text-sm font-black mb-1">🔍 現場觀察題目</p>
             <p class="text-lg font-bold leading-relaxed" id="q-text">${esc(t.question)}</p>
+            ${'image' in t ? `<div class="mt-3">${t.image
+              ? `<img src="${esc(t.image)}" alt="題目圖片" class="w-full rounded-lg border-2 border-ink bg-white">`
+              : imgPending('手語示範圖片')}</div>` : ''}
           </div>
           <div id="answer-area"></div>
         </div>
       </article>`);
-    done ? renderSolved(t) : renderQuiz(me, t);
+    done ? renderSolved(t, me) : renderQuiz(me, t);
   }
 
   function optionsHTML(t, { disabled = false, correct = null } = {}) {
     return `
       <div class="space-y-3" role="radiogroup" aria-labelledby="q-text">
-        ${t.options.map((o, i) => `
+        ${t.options.map((o, i) => {
+          // 選項圖片全部提供時只顯示圖片（例如手語題），否則顯示文字
+          const img = t.optionImages?.[i];
+          const body = img
+            ? `<img src="${esc(img)}" alt="圖片 ${KEYS[i]}" class="w-full max-w-[14rem] rounded-md border-2 border-ink bg-white">`
+            : `<span>${esc(o)}</span>`;
+          return `
           <button type="button" class="opt ${correct === i + 1 ? 'correct' : ''}" role="radio" aria-checked="false" data-choice="${i + 1}" ${disabled ? 'disabled' : ''}>
-            <span class="key">${correct === i + 1 ? '✓' : KEYS[i]}</span><span>${esc(o)}</span>
-          </button>`).join('')}
+            <span class="key">${correct === i + 1 ? '✓' : KEYS[i]}</span>${body}
+          </button>`;
+        }).join('')}
       </div>`;
   }
 
-  function renderSolved(t) {
+  function renderSolved(t, me) {
     app.querySelector('#status-chip').innerHTML = `<span class="chip chip-done !text-ink">✓ 已完成</span>`;
     app.querySelector('#answer-area').innerHTML = `
-      ${optionsHTML(t, { disabled: true, correct: Number(t.answer) || null })}
-      <div class="mt-5">${learnHTML(t)}</div>
+      ${optionsHTML(t, { disabled: true, correct: Number(me?.solved?.[t.id]?.answer) || null })}
+      ${learnHTML(t, me) ? `<div class="mt-5">${learnHTML(t, me)}</div>` : ''}
       <a href="#/board" class="btn btn-white w-full mt-5">回關卡列表</a>`;
   }
 
@@ -243,7 +256,7 @@
       try {
         const res = await api.submitAnswer(t.id, chosen);
         if (res.correct) {
-          renderSolved(t);
+          renderSolved(t, res.player);
           renderUserBox(res.player);
           if (!res.already) feedbackModal(res.player, t);
           return;
@@ -279,7 +292,7 @@
           <p class="mt-4 text-xl font-black">${reached ? `🎉 集滿 ${NEED} 點，兌換 QR Code 已解鎖！` : `獲得 1 點！目前 ${Math.min(pts, NEED)} / ${NEED} 點`}</p>
         </div>
         <div class="mt-4">${trayHTML(me)}</div>
-        <div class="mt-4">${learnHTML(t)}</div>
+        ${learnHTML(t, me) ? `<div class="mt-4">${learnHTML(t, me)}</div>` : ''}
         <div class="mt-5 grid gap-3">
           ${pts >= NEED
             ? `<a href="#/redeem" class="btn btn-red text-lg" data-close data-autofocus>🎁 去兌換紀念品</a>`

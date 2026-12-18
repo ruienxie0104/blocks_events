@@ -26,7 +26,7 @@ switch ($action) {
 case 'content': {
     // 關卡內容（不含答案）與遊戲規則
     $c = content();
-    $tasks = array_map(function ($t) { unset($t['answer']); return $t; }, $c['tasks']);
+    $tasks = array_map(function ($t) { unset($t['answer'], $t['explain']); return $t; }, $c['tasks']);
     $stock = q("SELECT total FROM stock WHERE id = 1")->fetch();
     header('Cache-Control: public, max-age=60');
     send_json([
@@ -470,11 +470,18 @@ function player_state(int $id): ?array
             if (!isset($done[(string)$r['task_id']])) $cooldown[(string)$r['task_id']] = ms((float)$r['t'] + $cd);
         }
     }
+    // 已答對的關卡才給正確答案與解說
+    $solved = [];
+    foreach (array_keys($done) as $tid) {
+        $t = task_by_id((int)$tid);
+        if ($t) $solved[(string)$tid] = ['answer' => (int)$t['answer'], 'explain' => $t['explain'] ?? []];
+    }
     return [
         'name' => $p['name'],
         'phone' => mask_phone($p['phone']),
         'points' => count($done),
         'done' => (object)$done,
+        'solved' => (object)$solved,
         'cooldown' => (object)$cooldown,
     ];
 }

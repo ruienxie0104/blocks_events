@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>母語積木城市採集｜2027 世界母語日</title>
-  <meta name="description" content="走進城市、尋找生活中的母語線索！完成五大國家語言關卡、集滿 5 點，到現場兌換專屬紀念品。">
+  <meta name="description" content="走進城市、尋找生活中的母語線索！完成國家語言關卡、集滿 5 點，到現場兌換專屬紀念品。">
   <meta name="theme-color" content="#CFEAFF">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,7 +34,7 @@
       <nav class="hidden md:flex items-center gap-5 text-sm font-bold">
         <button type="button" data-open="howto" class="hover:underline underline-offset-4">玩法說明</button>
         <a href="#about" class="hover:underline underline-offset-4">活動介紹</a>
-        <a href="#langs" class="hover:underline underline-offset-4">五大語言</a>
+        <a href="#langs" class="hover:underline underline-offset-4">國家語言</a>
         <a href="#prize" class="hover:underline underline-offset-4">兌換規則</a>
       </nav>
       <a href="#login" class="btn btn-sm shrink-0" data-cta>開始遊戲</a>
@@ -85,7 +85,7 @@
         <h2 class="text-2xl font-black mb-6 flex items-center gap-3"><span class="lang-chip bg-[#2F7BE0]">玩</span>活動介紹</h2>
         <div class="brick p-6 sm:p-8 text-[17px] leading-loose">
           <p>
-            邀請民眾透過線上任務走進城市、尋找生活中的母語線索。掃描 QR Code 進入活動網頁後，可挑戰以<b>五大國家語言</b>設計的關卡，依提示前往指定地點，觀察現場的文字、圖像、顏色、數字或環境線索，完成解題並於網頁作答，即可取得 <b>1 點</b>。
+            邀請民眾透過線上任務走進城市、尋找生活中的母語線索。掃描 QR Code 進入活動網頁後，可挑戰以<b>國家語言</b>設計的關卡，依提示前往指定地點，觀察現場的文字、圖像、顏色、數字或環境線索，完成解題並於網頁作答，即可取得 <b>1 點</b>。
           </p>
           <p class="mt-4">
             集滿 <b><span data-cfg="requiredPoints"></span> 點</b>後，系統將產生專屬兌換 QR Code；於兌換期間至現場出示 QR Code 完成核銷，即可兌換專屬紀念品乙份（合計 <b data-cfg="prizeTotal"></b> 份）。
@@ -103,12 +103,12 @@
       </div>
     </section>
 
-    <!-- ===== 五大國家語言 ===== -->
+    <!-- ===== 國家語言 ===== -->
     <section id="langs" class="bg-ink text-white border-y-[3px] border-ink scroll-mt-14">
       <div class="max-w-5xl mx-auto px-4 py-14">
-        <h2 class="text-2xl font-black mb-2 flex items-center gap-3"><span class="lang-chip bg-sun !text-ink">語</span>五大國家語言關卡</h2>
+        <h2 class="text-2xl font-black mb-2 flex items-center gap-3"><span class="lang-chip bg-sun !text-ink">語</span>國家語言關卡</h2>
         <p class="mb-8 text-white/80" id="langs-note"></p>
-        <div id="lang-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5"></div>
+        <div id="lang-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5"></div>
       </div>
     </section>
 
@@ -235,10 +235,9 @@
         el.innerHTML = isoSVG(scenes[el.dataset.iso], { size: 34, strokeWidth: 1.8 });
       });
 
-      /* 五大語言卡 */
-      const per = languages.length ? Math.round(tasks.length / languages.length) : 0;
+      /* 語言類別卡 */
       document.getElementById('langs-note').textContent =
-        `每個類別各 ${per} 關，共 ${tasks.length} 關；答對任 ${cfg.requiredPoints} 關即可兌換。`;
+        `${languages.length} 個語言類別，共 ${tasks.length} 關；答對任 ${cfg.requiredPoints} 關即可兌換。`;
       document.getElementById('lang-grid').innerHTML = languages.map((l, i) => `
         <div class="brick text-ink p-4 text-center" style="box-shadow:5px 5px 0 ${l.color}">
           <div class="mx-auto w-16 mb-2">${isoSVG(towers([{ x: 0, y: 0, h: 2, c: l.color }, { x: 1, y: 0, h: 1, c: l.color }, { x: 0, y: 1, h: 1, c: l.color }]), { size: 18, strokeWidth: 1.2 })}</div>
