@@ -75,7 +75,8 @@ case 'register': {
     if ($name === '') fail(400, 'invalid_name', '請填寫姓名或暱稱');
     if (!in_array($gender, GENDERS, true)) fail(400, 'invalid_gender', '請選擇性別');
     if (!in_array($age, AGES, true)) fail(400, 'invalid_age', '請選擇年齡');
-    if (!in_array($city, CITIES, true)) fail(400, 'invalid_city', '請選擇居住縣市');
+    // 居住縣市：目前報名表沒有這個欄位（依設計稿），有傳才檢查
+    if ($city !== '' && !in_array($city, CITIES, true)) fail(400, 'invalid_city', '請選擇居住縣市');
     if (($in['agree'] ?? false) !== true) fail(400, 'not_agreed', '請勾選同意隱私權宣告');
 
     $existing = q("SELECT id FROM players WHERE phone = ?", [$phone])->fetchColumn();

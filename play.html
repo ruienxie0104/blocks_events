@@ -2,50 +2,16 @@
 <html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>數位集章｜母語積木城市採集</title>
-  <meta name="theme-color" content="#CFEAFF">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-  <style type="text/tailwindcss">
-    @theme {
-      --color-ink: #1F2340;
-      --color-paper: #FFF9EC;
-      --color-sky: #CFEAFF;
-      --color-sun: #FFD23F;
-      --color-brick: #E5483B;
-    }
-  </style>
-  <link rel="stylesheet" href="css/style.css">
+  <title>母語積木城市採集</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // 舊網址導向新版首頁：#/board、#/task/N → 關卡列表；#/redeem → 兌換頁
+    (function () {
+      var h = location.hash || '';
+      var to = h.indexOf('#/redeem') === 0 ? '#/redeem' : (h.indexOf('#/board') === 0 || h.indexOf('#/task') === 0) ? '#/list' : '#/';
+      location.replace('index.html' + to);
+    })();
+  </script>
 </head>
-<body class="min-h-screen flex flex-col">
-  <header class="sticky top-0 z-30 bg-sky/90 backdrop-blur border-b-[3px] border-ink">
-    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <a href="index.html" class="flex items-center gap-2 font-black min-w-0">
-        <span class="w-7 shrink-0" id="logo"></span><span class="truncate" id="brand"></span>
-      </a>
-      <div id="user-box" class="flex items-center gap-2 text-sm font-bold shrink-0"></div>
-    </div>
-  </header>
-
-  <main id="app" class="max-w-xl w-full mx-auto px-4 pt-6 pb-12 flex-1"></main>
-
-  <footer class="border-t-[3px] border-ink bg-paper text-xs">
-    <div class="max-w-xl mx-auto px-4 py-4 flex flex-wrap gap-x-4 gap-y-1 justify-center font-bold">
-      <button type="button" data-open="howto" class="underline underline-offset-4">玩法說明</button>
-      <button type="button" data-open="privacy" class="underline underline-offset-4">隱私權宣告</button>
-      <span class="text-ink/60 font-medium">主辦單位：<span id="organizer"></span></span>
-    </div>
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-  <script src="js/config.js"></script>
-  <script src="js/core.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/ui.js"></script>
-  <script src="js/play.js"></script>
-</body>
+<body><p><a href="index.html">前往母語積木城市採集</a></p></body>
 </html>

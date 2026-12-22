@@ -3,297 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>母語積木城市採集｜2027 世界母語日</title>
-  <meta name="description" content="走進城市、尋找生活中的母語線索！完成國家語言關卡、集滿 5 點，到現場兌換專屬紀念品。">
-  <meta name="theme-color" content="#CFEAFF">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧱</text></svg>">
+  <title>母語積木城市採集｜2027 世界母語日 國家語言生活節</title>
+  <meta name="description" content="走進城市、尋找生活中的母語線索！完成國家語言關卡、集滿 5 點，到活動現場兌換限量好禮。">
+  <meta name="theme-color" content="#8CE3FF">
+  <link rel="icon" href="images/ui/brick.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
     @theme {
       --color-ink: #1F2340;
-      --color-paper: #FFF9EC;
-      --color-sky: #CFEAFF;
-      --color-sun: #FFD23F;
+      --color-navy: #174F88;
+      --color-rose: #EC787B;
+      --color-wine: #BC4D56;
+      --color-mint: #5BBDAB;
+      --color-sun: #EFD73D;
       --color-brick: #E5483B;
     }
   </style>
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body class="min-h-screen">
+<body class="app">
+  <a href="#app" class="skip-link">跳到主要內容</a>
 
-  <!-- ===== 頁首 ===== -->
-  <header class="sticky top-0 z-30 bg-sky/90 backdrop-blur border-b-[3px] border-ink">
-    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-      <a href="#top" class="flex items-center gap-2 font-black min-w-0">
-        <span class="w-7 shrink-0" data-logo></span>
-        <span class="truncate" data-cfg="eventName"></span>
-      </a>
-      <nav class="hidden md:flex items-center gap-5 text-sm font-bold">
-        <button type="button" data-open="howto" class="hover:underline underline-offset-4">玩法說明</button>
-        <a href="#about" class="hover:underline underline-offset-4">活動介紹</a>
-        <a href="#langs" class="hover:underline underline-offset-4">國家語言</a>
-        <a href="#prize" class="hover:underline underline-offset-4">兌換規則</a>
-      </nav>
-      <a href="#login" class="btn btn-sm shrink-0" data-cta>開始遊戲</a>
-    </div>
-  </header>
-
-  <main id="top">
-    <!-- ===== 1. 活動主視覺與期間資訊 ===== -->
-    <section class="relative overflow-hidden">
-      <div class="max-w-5xl mx-auto px-4 pt-10 pb-14 sm:pt-16 grid md:grid-cols-2 gap-10 items-center">
-        <div class="text-center md:text-left">
-          <p class="inline-block bg-ink text-sun font-black text-sm px-3 py-1.5 rounded-md mb-5 tracking-widest" data-cfg="eventSubtitle"></p>
-          <h1 class="title-block text-6xl sm:text-7xl leading-[1.08]">
-            <span class="text-brick" data-cfg="titleLines.0"></span><br><span class="text-sun" data-cfg="titleLines.1"></span>
-          </h1>
-          <p class="mt-5 text-base sm:text-lg leading-relaxed max-w-md mx-auto md:mx-0">
-            走進城市，尋找生活中的母語線索！<br>答題集滿 <b class="bg-sun px-1 border-2 border-ink rounded"><span data-cfg="requiredPoints"></span> 點</b>，到現場兌換專屬紀念品。
-          </p>
-          <div class="mt-5 inline-flex items-center gap-3 brick brick-sm px-4 py-2.5 text-left">
-            <span class="text-2xl" aria-hidden="true">🗓️</span>
-            <div>
-              <p class="text-xs font-bold text-ink/70">活動期間<span id="period-note"></span></p>
-              <p class="font-black text-lg leading-tight" data-cfg="playPeriod"></p>
-            </div>
-          </div>
-          <div class="mt-6 flex flex-wrap gap-3 justify-center md:justify-start">
-            <a href="#login" class="btn btn-red text-lg" data-cta>開始遊戲 ▶</a>
-            <button type="button" data-open="howto" class="btn btn-white text-lg">玩法說明</button>
-          </div>
-        </div>
-        <div class="float max-w-sm mx-auto w-full" data-iso="hero"></div>
-      </div>
-      <div class="h-6 bg-[#7BC96F] border-y-[3px] border-ink"></div>
-    </section>
-
-    <!-- ===== 1. 快速登入／進度查詢 ===== -->
-    <section id="login" class="bg-paper border-b-[3px] border-ink scroll-mt-14">
-      <div class="max-w-md mx-auto px-4 py-14">
-        <h2 class="text-2xl font-black mb-6 flex items-center gap-3"><span class="lang-chip bg-brick">登</span>快速登入／進度查詢</h2>
-        <div class="brick studs p-5 sm:p-6" id="login-box"></div>
-        <p class="mt-4 text-xs text-ink/60 text-center leading-relaxed">以手機號碼作為登入紀錄，免註冊帳號、免下載 App。</p>
-      </div>
-    </section>
-
-    <!-- ===== 活動介紹 ===== -->
-    <section id="about" class="scroll-mt-14">
-      <div class="max-w-3xl mx-auto px-4 py-14">
-        <h2 class="text-2xl font-black mb-6 flex items-center gap-3"><span class="lang-chip bg-[#2F7BE0]">玩</span>活動介紹</h2>
-        <div class="brick p-6 sm:p-8 text-[17px] leading-loose">
-          <p>
-            邀請民眾透過線上任務走進城市、尋找生活中的母語線索。掃描 QR Code 進入活動網頁後，可挑戰以<b>國家語言</b>設計的關卡，依提示前往指定地點，觀察現場的文字、圖像、顏色、數字或環境線索，完成解題並於網頁作答，即可取得 <b>1 點</b>。
-          </p>
-          <p class="mt-4">
-            集滿 <b><span data-cfg="requiredPoints"></span> 點</b>後，系統將產生專屬兌換 QR Code；於兌換期間至現場出示 QR Code 完成核銷，即可兌換專屬紀念品乙份（合計 <b data-cfg="prizeTotal"></b> 份）。
-          </p>
-          <div class="mt-6 flex flex-wrap items-center justify-center gap-2 font-black text-sm sm:text-base">
-            <span class="brick-sm brick bg-sky px-3 py-2">掃碼登入</span><span aria-hidden="true">➔</span>
-            <span class="brick-sm brick bg-sun px-3 py-2">找線索</span><span aria-hidden="true">➔</span>
-            <span class="brick-sm brick bg-[#D6F5EE] px-3 py-2">答題集點</span><span aria-hidden="true">➔</span>
-            <span class="brick-sm brick bg-[#FFE3DE] px-3 py-2">現場換獎</span>
-          </div>
-          <div class="mt-6 text-center">
-            <button type="button" data-open="howto" class="btn btn-sm">看完整玩法說明</button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 國家語言 ===== -->
-    <section id="langs" class="bg-ink text-white border-y-[3px] border-ink scroll-mt-14">
-      <div class="max-w-5xl mx-auto px-4 py-14">
-        <h2 class="text-2xl font-black mb-2 flex items-center gap-3"><span class="lang-chip bg-sun !text-ink">語</span>國家語言關卡</h2>
-        <p class="mb-8 text-white/80" id="langs-note"></p>
-        <div id="lang-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-5"></div>
-      </div>
-    </section>
-
-    <!-- ===== 兌換規則 ===== -->
-    <section id="prize" class="scroll-mt-14">
-      <div class="max-w-5xl mx-auto px-4 py-14 grid md:grid-cols-[1fr_1.3fr] gap-10 items-center">
-        <div class="max-w-[15rem] mx-auto w-full" data-iso="gift"></div>
-        <div>
-          <h2 class="text-2xl font-black mb-6 flex items-center gap-3"><span class="lang-chip bg-[#12A38A]">禮</span>兌換規則</h2>
-          <div class="brick studs p-6" style="--stud:#12A38A">
-            <dl class="grid grid-cols-[5.5rem_1fr] gap-y-3 text-[17px]">
-              <dt class="font-black">兌換日期</dt><dd data-cfg="redeem.date"></dd>
-              <dt class="font-black" data-if="redeem.time">兌換時間</dt><dd data-cfg="redeem.time" data-if="redeem.time"></dd>
-              <dt class="font-black">兌換地點</dt><dd data-cfg="redeem.place"></dd>
-              <dt class="font-black">紀念品</dt><dd>專屬紀念品乙份，限量 <b data-cfg="prizeTotal"></b> 份，送完為止</dd>
-            </dl>
-            <ul class="mt-5 text-sm bg-paper border-2 border-ink rounded-md p-3 pl-7 leading-relaxed list-disc space-y-1">
-              <li>集滿 <span data-cfg="requiredPoints"></span> 點後，遊戲頁會自動產生專屬兌換 QR Code。</li>
-              <li>兌換期間至現場出示 QR Code，由工作人員掃描核銷。</li>
-              <li>每人限兌換一次，核銷後 QR Code 即失效。</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===== 5. 主活動導流卡 ===== -->
-    <section class="bg-paper border-t-[3px] border-ink">
-      <div class="max-w-3xl mx-auto px-4 py-14">
-        <div class="brick p-6 sm:p-8 bg-sun flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left" style="background:#FFD23F">
-          <div class="w-20 shrink-0" data-iso="flag"></div>
-          <div class="flex-1">
-            <p class="text-sm font-black tracking-widest">主活動</p>
-            <p class="text-2xl font-black leading-snug mt-1" data-cfg="mainSite.name"></p>
-            <p class="text-sm mt-2">更多國家語言展演、市集與體驗活動，都在主活動官網。</p>
-          </div>
-          <span id="main-site-btn" class="shrink-0"></span>
-        </div>
-      </div>
-    </section>
+  <main id="app" class="app-main" tabindex="-1">
+    <p class="py-24 text-center font-bold text-navy/70">載入中…</p>
   </main>
 
-  <!-- ===== 5. 頁尾：主辦單位、客服、隱私權 ===== -->
-  <footer class="bg-ink text-white/85 text-sm">
-    <div class="max-w-5xl mx-auto px-4 py-10 grid sm:grid-cols-3 gap-6">
-      <div>
-        <p class="font-black text-white mb-2">主辦單位</p>
-        <p data-cfg="organizer"></p>
-      </div>
-      <div>
-        <p class="font-black text-white mb-2">客服聯絡</p>
-        <p id="contact-lines" class="leading-relaxed"></p>
-      </div>
-      <div>
-        <p class="font-black text-white mb-2">相關說明</p>
-        <p><button type="button" data-open="privacy" class="underline underline-offset-4">隱私權宣告</button></p>
-        <p class="mt-1"><button type="button" data-open="howto" class="underline underline-offset-4">玩法說明</button></p>
-      </div>
+  <!-- 頁尾：主辦／執行單位、客服聯絡方式 -->
+  <footer class="app-footer">
+    <div class="space-y-3">
+      <img src="images/ui/logo-moc.webp" alt="主辦單位：文化部" class="h-7 w-auto">
+      <img src="images/ui/logo-exec.webp" alt="執行單位：啟點行銷股份有限公司" class="h-7 w-auto">
     </div>
-    <div class="border-t border-white/15">
-      <p class="max-w-5xl mx-auto px-4 py-4 text-xs text-white/60">© <span data-cfg="eventSubtitle"></span>　<span data-cfg="eventName"></span></p>
+    <div class="mt-6">
+      <img src="images/ui/contact-title.webp" alt="客服聯絡方式" class="h-6 w-auto">
+      <p class="mt-2 text-sm leading-relaxed" id="contact-lines"></p>
     </div>
+    <p class="mt-5 text-xs">
+      <button type="button" data-open="privacy" class="underline underline-offset-4 font-bold">隱私權宣告</button>
+    </p>
   </footer>
 
-  <!-- 手機版固定按鈕 -->
-  <div id="sticky-cta" class="md:hidden fixed bottom-0 inset-x-0 z-30 p-3 bg-sky/90 backdrop-blur border-t-[3px] border-ink transition-transform duration-200">
-    <a href="#login" class="btn btn-red w-full text-lg" data-cta>開始遊戲 ▶</a>
-  </div>
-  <div class="md:hidden h-20 bg-ink"></div>
+  <!-- 鎖定在網頁底部的按鈕 -->
+  <nav class="dock" aria-label="主選單">
+    <a href="#/" data-nav="home"><img src="images/ui/nav-login.webp" alt="立即登入"></a>
+    <a href="#/tray" data-nav="tray"><img src="images/ui/nav-tray.webp" alt="母語積木收集盤"></a>
+    <a href="#/list" data-nav="list"><img src="images/ui/nav-list.webp" alt="城市採集關卡列表"></a>
+    <a href="#" data-nav="main" id="main-site" target="_blank" rel="noopener"><img src="images/ui/nav-home.webp" alt="主活動官網（另開新視窗）"></a>
+  </nav>
 
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/core.js"></script>
   <script src="js/api.js"></script>
   <script src="js/ui.js"></script>
-  <script>
-    (async function () {
-      const { config: cfg, isoSVG, towers, esc, api } = MLB;
-      // 先載入關卡內容與規則；伺服器沒回應時仍顯示頁面，只是缺少動態資料
-      let online = true;
-      try { await api.boot(); } catch (err) { online = false; console.error(err); }
-      const languages = MLB.languages || [], tasks = MLB.tasks || [];
-      const pick = path => path.split('.').reduce((o, k) => o?.[k], cfg);
-
-      /* 設定值填入 */
-      document.querySelectorAll('[data-cfg]').forEach(el => { el.textContent = pick(el.dataset.cfg) ?? ''; });
-      document.querySelectorAll('[data-if]').forEach(el => { if (!pick(el.dataset.if)) el.remove(); });
-      document.getElementById('period-note').textContent = cfg.periodNote ? `（${cfg.periodNote}）` : '';
-      document.getElementById('contact-lines').innerHTML = MLB.contactLines().replace(/　/g, '<br>');
-      document.querySelector('[data-logo]').innerHTML = MLB.logoSVG();
-
-      /* 主活動導流按鈕 */
-      document.getElementById('main-site-btn').innerHTML = cfg.mainSite.url
-        ? `<a href="${esc(cfg.mainSite.url)}" target="_blank" rel="noopener" class="btn btn-ink">前往主官網 ↗</a>`
-        : `<span class="btn btn-white opacity-70 cursor-not-allowed" aria-disabled="true">官網網址待提供</span>`;
-
-      /* 積木插圖 */
-      const C = languages.map(l => l.color);
-      const scenes = {
-        hero: towers([
-          { x: 0, y: 0, h: 5, c: [C[0], C[0], '#ffffff', C[0], C[0]] },
-          { x: 1, y: 0, h: 3, c: C[2] },
-          { x: 2, y: 0, h: 6, c: [C[1], '#ffffff', C[1], C[1], '#ffffff', C[1]] },
-          { x: 3, y: 0, h: 2, c: C[3] },
-          { x: 0, y: 1, h: 2, c: '#FFD23F' },
-          { x: 1, y: 1, h: 1, c: '#7BC96F' },
-          { x: 2, y: 1, h: 4, c: C[4] },
-          { x: 3, y: 1, h: 3, c: [C[0], C[0], '#ffffff'] },
-          { x: 0, y: 2, h: 3, c: C[3] },
-          { x: 1, y: 2, h: 1, c: '#7BC96F' },
-          { x: 2, y: 2, h: 1, c: '#7BC96F' },
-          { x: 3, y: 2, h: 2, c: C[2] },
-          { x: 0, y: 3, h: 1, c: C[1] },
-          { x: 1, y: 3, h: 2, c: '#FFD23F' },
-          { x: 2, y: 3, h: 1, c: C[4] },
-          { x: 3, y: 3, h: 1, c: '#7BC96F' },
-        ]),
-        gift: [
-          ...towers([{ x: 0, y: 0, h: 2, c: C[0] }, { x: 1, y: 0, h: 2, c: C[0] }, { x: 0, y: 1, h: 2, c: C[0] }, { x: 1, y: 1, h: 2, c: C[0] }]),
-          { x: 0, y: 0, z: 2, c: '#FFD23F' }, { x: 1, y: 1, z: 2, c: '#FFD23F' },
-        ],
-        flag: towers([{ x: 0, y: 0, h: 3, c: [C[0], C[1], C[3]] }, { x: 1, y: 0, h: 1, c: C[4] }, { x: 0, y: 1, h: 2, c: [C[2], '#ffffff'] }]),
-      };
-      document.querySelectorAll('[data-iso]').forEach(el => {
-        el.innerHTML = isoSVG(scenes[el.dataset.iso], { size: 34, strokeWidth: 1.8 });
-      });
-
-      /* 語言類別卡 */
-      document.getElementById('langs-note').textContent =
-        `${languages.length} 個語言類別，共 ${tasks.length} 關；答對任 ${cfg.requiredPoints} 關即可兌換。`;
-      document.getElementById('lang-grid').innerHTML = languages.map((l, i) => `
-        <div class="brick text-ink p-4 text-center" style="box-shadow:5px 5px 0 ${l.color}">
-          <div class="mx-auto w-16 mb-2">${isoSVG(towers([{ x: 0, y: 0, h: 2, c: l.color }, { x: 1, y: 0, h: 1, c: l.color }, { x: 0, y: 1, h: 1, c: l.color }]), { size: 18, strokeWidth: 1.2 })}</div>
-          <p class="text-xs font-bold text-ink/60">類別 ${i + 1}</p>
-          <p class="font-black text-lg">${esc(l.name)}</p>
-          <p class="text-xs mt-1 text-ink/70">${tasks.filter(t => t.lang === l.id).length} 個關卡</p>
-        </div>`).join('');
-
-      /* 快速登入／進度查詢 */
-      const box = document.getElementById('login-box');
-
-      function showProgress(p) {
-        const pts = MLB.points(p), need = cfg.requiredPoints, ready = pts >= need;
-        box.innerHTML = `
-          <p class="text-sm font-bold text-ink/70">歡迎回來</p>
-          <p class="text-2xl font-black mb-4">${esc(p.name)}</p>
-          ${MLB.trayHTML(p)}
-          <p class="mt-3 font-black">已蒐集 <span class="font-pixel text-sm">${Math.min(pts, need)}</span> / ${need} 點
-            <span class="font-medium text-sm text-ink/70">${ready ? '，可以兌換紀念品了！' : `，再答對 ${need - pts} 關就能兌換`}</span></p>
-          <div class="mt-5 grid gap-3">
-            ${ready ? `<a href="play.html#/redeem" class="btn btn-red text-lg">🎁 查看兌換 QR Code</a>` : ''}
-            <a href="play.html" class="btn ${ready ? 'btn-white' : 'btn-red text-lg'}">${pts ? '繼續闖關 ▶' : '開始闖關 ▶'}</a>
-          </div>
-          <p class="mt-4 text-center text-sm"><button type="button" id="switch" class="underline underline-offset-4 text-ink/70">不是你？換一個手機號碼</button></p>`;
-        box.querySelector('#switch').onclick = async () => { await api.logout(); showLogin(); setCta(false); };
-        setCta(true);
-      }
-
-      function showLogin() {
-        MLB.joinWidget(box, {
-          onDone(p, { existing }) {
-            if (existing) { MLB.toast(`歡迎回來，${p.name}！`, 'ok'); showProgress(p); }
-            else location.href = 'play.html';
-          },
-        });
-      }
-
-      function setCta(loggedIn) {
-        document.querySelectorAll('[data-cta]').forEach(a => {
-          a.textContent = a.textContent.replace(/開始|繼續/, loggedIn ? '繼續' : '開始');
-        });
-      }
-
-      if (!online) {
-        box.innerHTML = `<p class="font-black text-center">暫時連不上伺服器</p><p class="text-sm text-center mt-1">請稍後重新整理頁面。</p>`;
-        return;
-      }
-      const me = await api.currentPlayer().catch(() => null);
-      me ? showProgress(me) : showLogin();
-
-      /* 手機版底部按鈕：登入區塊進入畫面時收起，避免擋住表單 */
-      const sticky = document.getElementById('sticky-cta');
-      new IntersectionObserver(([en]) => {
-        sticky.style.transform = en.isIntersecting ? 'translateY(110%)' : '';
-      }, { threshold: 0.15 }).observe(document.getElementById('login'));
-    })();
-  </script>
+  <script src="js/app.js"></script>
 </body>
 </html>

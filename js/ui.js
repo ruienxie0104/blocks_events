@@ -94,7 +94,7 @@
         <div class="text-sm leading-relaxed space-y-3 max-h-[60vh] overflow-y-auto pr-1">
           <p>${esc(cfg.organizer)}（以下稱主辦單位）為辦理「${esc(cfg.eventName)}」活動，依個人資料保護法規定，向您告知下列事項：</p>
           <p><b>一、蒐集目的</b><br>活動參與紀錄、紀念品兌換資格確認與核銷、活動成效統計分析。</p>
-          <p><b>二、蒐集之個人資料類別</b><br>姓名或暱稱、手機號碼、電子郵件（選填）、性別、年齡層、居住縣市，以及您在活動中的闖關與兌換紀錄。</p>
+          <p><b>二、蒐集之個人資料類別</b><br>姓名、手機號碼、性別、年齡層，以及您在活動中的闖關與兌換紀錄。</p>
           <p><b>三、利用期間、地區、對象及方式</b><br>自您填寫資料起至活動結束後六個月止，由主辦單位及受其委託辦理本活動之單位，於中華民國境內以前述目的之必要範圍內利用；統計結果僅以去識別化方式呈現。</p>
           <p><b>四、您的權利</b><br>您可向主辦單位請求查詢、閱覽、製給複製本、補充或更正、停止蒐集處理利用，或刪除您的個人資料。</p>
           <p><b>五、不提供資料之影響</b><br>您可自由選擇是否提供資料；若不提供，將無法參加本活動之集點與兌換。</p>
@@ -104,58 +104,43 @@
     });
   }
 
-  /* ---------------- 快速登入／進度查詢表單 ----------------
-   * 先輸入手機號碼：查得到就直接登入；查不到就展開基本資料欄位完成報名。
-   * 一支手機只能參加一次；Email 是基本資料裡的選填欄位。
-   * onDone(player, { existing })
+  /* ---------------- 登入表單（依設計稿：姓名、電話、性別、年齡） ----------------
+   * 已參加過的人只要輸入電話就能登入；第一次參加才需要其他欄位。
+   * 一支手機只能參加一次。onDone(player, { existing })
    */
   function joinWidget(container, { onDone }) {
     const form = MLB.form;
-    const choice = v => `<label class="choice"><input type="radio" name="gender" value="${esc(v)}"><span>${esc(v)}</span></label>`;
+    const opts = list => `<option value="">請選擇</option>${list.map(v => `<option>${esc(v)}</option>`).join('')}`;
     container.innerHTML = `
       <form class="space-y-4" novalidate>
         <div>
-          <label class="font-bold text-sm" for="j-phone">手機號碼 <b class="text-brick">*</b></label>
-          <input id="j-phone" name="phone" type="tel" class="field mt-1" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
-          <p class="text-xs text-ink/60 mt-1" data-tip>已參加過的朋友，輸入後即可查詢進度、繼續遊戲。</p>
+          <label class="join-label" for="j-name">姓名</label>
+          <input id="j-name" name="name" class="pill" maxlength="20" autocomplete="name" placeholder="兌換時將核對此名稱">
         </div>
-        <div data-more hidden class="space-y-4">
-          <p class="text-sm font-bold bg-paper border-2 border-ink rounded-lg px-3 py-2">👋 第一次參加！再填寫基本資料就能開始。</p>
-          <div>
-            <label class="font-bold text-sm" for="j-name">姓名或暱稱 <b class="text-brick">*</b></label>
-            <input id="j-name" name="name" class="field mt-1" maxlength="20" autocomplete="nickname" placeholder="兌換時將核對此名稱">
-          </div>
-          <div>
-            <label class="font-bold text-sm" for="j-email">Email <span class="font-medium text-ink/60">（選填）</span></label>
-            <input id="j-email" name="email" type="email" class="field mt-1" maxlength="191" autocomplete="email" inputmode="email" placeholder="name@example.com">
-          </div>
-          <fieldset>
-            <legend class="font-bold text-sm">性別 <b class="text-brick">*</b></legend>
-            <div class="grid grid-cols-3 gap-2 mt-1">${form.genders.map(choice).join('')}</div>
-          </fieldset>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="font-bold text-sm" for="j-age">年齡 <b class="text-brick">*</b></label>
-              <select id="j-age" name="age" class="field mt-1"><option value="">請選擇</option>${form.ages.map(a => `<option>${esc(a)}</option>`).join('')}</select>
-            </div>
-            <div>
-              <label class="font-bold text-sm" for="j-city">居住縣市 <b class="text-brick">*</b></label>
-              <select id="j-city" name="city" class="field mt-1"><option value="">請選擇</option>${form.cities.map(a => `<option>${esc(a)}</option>`).join('')}</select>
-            </div>
-          </div>
-          <label class="flex gap-3 items-start bg-paper border-2 border-ink rounded-lg p-3 text-sm leading-relaxed cursor-pointer">
-            <input type="checkbox" name="agree" class="mt-1 size-5 accent-[#E5483B] shrink-0">
-            <span>我已閱讀並同意<button type="button" class="underline font-bold" data-open="privacy">隱私權宣告</button>，同意主辦單位於本活動範圍內使用上述資料。<b class="text-brick">*</b></span>
-          </label>
+        <div>
+          <label class="join-label" for="j-phone">電話</label>
+          <input id="j-phone" name="phone" type="tel" class="pill" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
+          <p class="text-xs mt-1.5 pl-3 text-ink/70">已參加過的朋友，只要輸入電話就能登入、繼續遊戲。</p>
         </div>
-        <button class="btn btn-red w-full text-lg" data-submit>登入／查詢進度</button>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="join-label" for="j-gender">性別</label>
+            <select id="j-gender" name="gender" class="pill">${opts(form.genders)}</select>
+          </div>
+          <div>
+            <label class="join-label" for="j-age">年齡</label>
+            <select id="j-age" name="age" class="pill">${opts(form.ages)}</select>
+          </div>
+        </div>
+        <label class="flex gap-2.5 items-start text-sm leading-relaxed cursor-pointer text-ink px-1">
+          <input type="checkbox" name="agree" class="mt-1 size-5 accent-[#174F88] shrink-0">
+          <span>我已閱讀並同意<button type="button" class="underline font-bold" data-open="privacy">隱私權宣告</button>（第一次參加需勾選）</span>
+        </label>
+        <button class="pill-btn" data-submit>立即登入</button>
       </form>`;
 
     const el = container.querySelector('form');
-    const more = el.querySelector('[data-more]');
-    const btn = el.querySelector('[data-submit]');
     let busy = false;
-
     const fail = msg => {
       toast(msg, 'err');
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
@@ -172,32 +157,24 @@
       if (!MLB.isValidPhone(phone)) { mark('phone'); return fail('請填寫正確的手機號碼（09 開頭共 10 碼）'); }
 
       busy = true;
+      el.querySelector('[data-submit]').disabled = true;
       try {
-        // 第一步：只有手機號碼 → 查詢是否已參加
-        if (more.hidden) {
-          const p = await MLB.api.login(phone);
-          if (p) return onDone(p, { existing: true });
-          more.hidden = false;
-          btn.textContent = '開始闖關 ▶';
-          el.querySelector('[data-tip]').textContent = '下次回來只要輸入這個，就能繼續遊戲。';
-          el.querySelector('#j-name').focus();
-          return;
-        }
-        // 第二步：基本資料 → 報名
-        if (!fd.name?.trim()) { mark('name'); return fail('請填寫姓名或暱稱'); }
-        const email = (fd.email || '').trim().toLowerCase();
-        if (email && !MLB.isValidEmail(email)) { mark('email'); return fail('Email 格式不正確（不想填可以留空）'); }
-        if (!fd.gender) return fail('請選擇性別');
+        // 已參加過：電話查得到就直接登入
+        const p = await MLB.api.login(phone);
+        if (p) return onDone(p, { existing: true });
+        // 第一次參加：檢查其他欄位後報名
+        if (!fd.name?.trim()) { mark('name'); return fail('第一次參加，請填寫姓名'); }
+        if (!fd.gender) { mark('gender'); return fail('請選擇性別'); }
         if (!fd.age) { mark('age'); return fail('請選擇年齡'); }
-        if (!fd.city) { mark('city'); return fail('請選擇居住縣市'); }
         if (!fd.agree) return fail('請勾選同意隱私權宣告');
-        const { player, existing } = await MLB.api.register({ name: fd.name.trim(), phone, email, gender: fd.gender, age: fd.age, city: fd.city });
+        const { player, existing } = await MLB.api.register({ name: fd.name.trim(), phone, gender: fd.gender, age: fd.age });
         onDone(player, { existing });
       } catch (err) {
         console.error(err);
         fail(err.message || '系統忙碌中，請稍後再試');
       } finally {
         busy = false;
+        el.querySelector('[data-submit]').disabled = false;
       }
     };
   }

@@ -23,12 +23,12 @@ $TF = ['○ 正確', '✕ 錯誤'];
 
 return [
     'languages' => [
-        ['id' => 'tw', 'name' => '臺灣台語',   'short' => '台', 'color' => '#E5483B', 'dark' => '#A42A1F', 'light' => '#FFE3DE'],
-        ['id' => 'hk', 'name' => '臺灣客語',   'short' => '客', 'color' => '#2F7BE0', 'dark' => '#1B4E9C', 'light' => '#DDEBFF'],
-        ['id' => 'in', 'name' => '原住民族語', 'short' => '原', 'color' => '#F2A516', 'dark' => '#A86C00', 'light' => '#FFF0CC'],
-        ['id' => 'mz', 'name' => '馬祖語',     'short' => '馬', 'color' => '#12A38A', 'dark' => '#0A6A59', 'light' => '#D6F5EE'],
-        ['id' => 'sl', 'name' => '臺灣手語',   'short' => '手', 'color' => '#8A55D6', 'dark' => '#5A2F9C', 'light' => '#EEE3FF'],
-        ['id' => 'km', 'name' => '金門話',     'short' => '金', 'color' => '#C2185B', 'dark' => '#880E4F', 'light' => '#FCE4EE'],
+        ['id' => 'tw', 'name' => '臺灣台語',         'short' => '台', 'color' => '#5BBDAB', 'dark' => '#2E7F70', 'light' => '#E0F4F0'],
+        ['id' => 'hk', 'name' => '臺灣客語',         'short' => '客', 'color' => '#EC787B', 'dark' => '#BC4D56', 'light' => '#FDE6E6'],
+        ['id' => 'in', 'name' => '臺灣原住民族語言', 'short' => '原', 'color' => '#F2A05A', 'dark' => '#B4683A', 'light' => '#FDEBDB'],
+        ['id' => 'mz', 'name' => '馬祖語',           'short' => '馬', 'color' => '#D9BE1E', 'dark' => '#8F7D12', 'light' => '#FBF5CF'],
+        ['id' => 'sl', 'name' => '臺灣手語',         'short' => '手', 'color' => '#309BD7', 'dark' => '#174F88', 'light' => '#DDEFFA'],
+        ['id' => 'km', 'name' => '金門話',           'short' => '金', 'color' => '#44AD5F', 'dark' => '#2E7A41', 'light' => '#E1F3E5'],
     ],
 
     'tasks' => [
