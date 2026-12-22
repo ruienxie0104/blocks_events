@@ -256,7 +256,7 @@
       <div class="view-enter brick p-5">
         <div class="flex flex-wrap items-end gap-3 mb-4">
           <h2 class="text-lg font-black mr-auto">玩家資料</h2>
-          <input id="q" class="field !w-56 !py-2" placeholder="搜尋姓名、手機、Email、兌換碼" aria-label="搜尋">
+          <input id="q" class="field !w-56 !py-2" placeholder="搜尋姓名、手機、兌換碼" aria-label="搜尋">
           <select id="filter" class="field !w-auto !py-2" aria-label="篩選">
             <option value="all">全部玩家</option>
             <option value="qualified">已集滿點數</option>
@@ -277,14 +277,13 @@
       try { d = await call(() => api.players(state)); } catch { return; }
       app.querySelector('#list').innerHTML = d.rows.length ? `
         <table class="tbl">
-          <thead><tr><th>#</th><th>姓名或暱稱</th><th>手機號碼</th><th>Email</th><th>性別／年齡／縣市</th><th>報名時間</th><th>點數</th><th>已完成關卡</th><th>兌換</th></tr></thead>
+          <thead><tr><th>#</th><th>姓名或暱稱</th><th>手機號碼</th><th>性別／年齡</th><th>報名時間</th><th>點數</th><th>已完成關卡</th><th>兌換</th></tr></thead>
           <tbody>${d.rows.map(r => `
             <tr>
               <td class="text-ink/50">${r.id}</td>
               <td class="font-bold">${esc(r.name)}</td>
               <td class="whitespace-nowrap">${esc(r.phone)}</td>
-              <td>${r.email ? esc(r.email) : '<span class="text-ink/40">—</span>'}</td>
-              <td class="whitespace-nowrap">${esc(r.gender)}／${esc(r.age)}／${esc(r.city)}</td>
+              <td class="whitespace-nowrap">${esc(r.gender)}／${esc(r.age)}</td>
               <td class="whitespace-nowrap">${fmtTime(r.createdAt)}</td>
               <td><b class="${r.points >= need ? 'text-mint' : ''}">${r.points}</b></td>
               <td class="whitespace-nowrap">${r.tasks.map(id => { const t = task(id); return t ? `<span class="lang-chip !w-6 !h-6 text-[10px] mr-0.5" style="background:${lang(t.lang).color}" title="${esc(t.title)}">${id}</span>` : id; }).join('') || '—'}</td>

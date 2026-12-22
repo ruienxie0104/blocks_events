@@ -14,8 +14,6 @@ require __DIR__ . '/lib/bootstrap.php';
 
 const GENDERS = ['男', '女', '不透露'];
 const AGES = ['12 歲以下', '13 – 18 歲', '19 – 29 歲', '30 – 39 歲', '40 – 49 歲', '50 – 64 歲', '65 歲以上'];
-const CITIES = ['臺北市', '新北市', '基隆市', '桃園市', '新竹市', '新竹縣', '苗栗縣', '臺中市', '彰化縣', '南投縣', '雲林縣',
-    '嘉義市', '嘉義縣', '臺南市', '高雄市', '屏東縣', '宜蘭縣', '花蓮縣', '臺東縣', '澎湖縣', '金門縣', '連江縣', '海外'];
 
 $action = (string)($_GET['action'] ?? '');
 
@@ -36,7 +34,7 @@ case 'content': {
             'wrongCooldownSec' => (int)cfg('wrong_cooldown_sec', 30),
             'prizeTotal' => (int)($stock['total'] ?? 0),
         ],
-        'form' => ['genders' => GENDERS, 'ages' => AGES, 'cities' => CITIES],
+        'form' => ['genders' => GENDERS, 'ages' => AGES],
         'languages' => $c['languages'],
         'tasks' => $tasks,
     ]);
@@ -65,18 +63,13 @@ case 'register': {
     require_post();
     $in = input();
     $phone = normalize_phone(str_in('phone', 30));
-    $email = normalize_email(str_in('email', 191));
     $name = str_in('name', 20);
     $gender = str_in('gender', 10);
     $age = str_in('age', 20);
-    $city = str_in('city', 20);
     if (!$phone) fail(400, 'invalid_phone', '請填寫正確的手機號碼（09 開頭共 10 碼）');
-    if ($email === null) fail(400, 'invalid_email', 'Email 格式不正確（不想填可以留空）');
     if ($name === '') fail(400, 'invalid_name', '請填寫姓名或暱稱');
     if (!in_array($gender, GENDERS, true)) fail(400, 'invalid_gender', '請選擇性別');
     if (!in_array($age, AGES, true)) fail(400, 'invalid_age', '請選擇年齡');
-    // 居住縣市：目前報名表沒有這個欄位（依設計稿），有傳才檢查
-    if ($city !== '' && !in_array($city, CITIES, true)) fail(400, 'invalid_city', '請選擇居住縣市');
     if (($in['agree'] ?? false) !== true) fail(400, 'not_agreed', '請勾選同意隱私權宣告');
 
     $existing = q("SELECT id FROM players WHERE phone = ?", [$phone])->fetchColumn();
@@ -88,9 +81,10 @@ case 'register': {
 
     for ($i = 0; ; $i++) {
         try {
-            q("INSERT INTO players (name, phone, email, gender, age_range, city, redeem_code, agreed_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?, NOW())",
-              [$name, $phone, $email === '' ? null : $email, $gender, $age, $city, random_code()]);
+            // 報名表只收姓名、電話、性別、年齡；email、city 欄位保留在資料庫但不再使用
+            q("INSERT INTO players (name, phone, gender, age_range, city, redeem_code, agreed_at)
+               VALUES (?, ?, ?, ?, '', ?, NOW())",
+              [$name, $phone, $gender, $age, random_code()]);
             break;
         } catch (PDOException $e) {
             if ($e->getCode() !== '23000' || $i >= 5) throw $e;
@@ -357,8 +351,8 @@ case 'players': {
     $rows = q(player_select_sql() . " $w ORDER BY p.id DESC LIMIT $limit OFFSET $offset", $params)->fetchAll();
     ok(['total' => $total, 'page' => $page, 'pageSize' => $limit, 'rows' => array_map(function ($r) {
         return [
-            'id' => (int)$r['id'], 'name' => $r['name'], 'phone' => $r['phone'], 'email' => $r['email'] ?? '',
-            'gender' => $r['gender'], 'age' => $r['age_range'], 'city' => $r['city'],
+            'id' => (int)$r['id'], 'name' => $r['name'], 'phone' => $r['phone'],
+            'gender' => $r['gender'], 'age' => $r['age_range'],
             'code' => $r['redeem_code'], 'createdAt' => ms($r['created']), 'points' => (int)$r['points'],
             'tasks' => $r['task_list'] === null ? [] : array_map('intval', explode(',', $r['task_list'])),
             'redeemedAt' => ms($r['redeemed_at']), 'redeemedBy' => $r['redeemed_by'],
@@ -372,10 +366,10 @@ case 'export_players': {
     $need = (int)cfg('required_points', 5);
     $st = q(player_select_sql() . " $w ORDER BY p.id", $params);
     csv_start('玩家資料');
-    csv_row(['編號', '姓名或暱稱', '手機號碼', 'Email', '性別', '年齡', '居住縣市', '報名時間', '點數', '已完成關卡', "是否集滿{$need}點", '兌換碼', '核銷時間', '核銷人員']);
+    csv_row(['編號', '姓名或暱稱', '手機號碼', '性別', '年齡', '報名時間', '點數', '已完成關卡', "是否集滿{$need}點", '兌換碼', '核銷時間', '核銷人員']);
     while ($r = $st->fetch()) {
         csv_row([
-            $r['id'], $r['name'], csv_phone($r['phone']), $r['email'] ?? '', $r['gender'], $r['age_range'], $r['city'], fmt_time($r['created']),
+            $r['id'], $r['name'], csv_phone($r['phone']), $r['gender'], $r['age_range'], fmt_time($r['created']),
             $r['points'], $r['task_list'] === null ? '' : str_replace(',', '、', $r['task_list']),
             (int)$r['points'] >= $need ? '是' : '否', $r['redeem_code'], fmt_time($r['redeemed_at']), $r['redeemed_by'] ?? '',
         ]);
@@ -537,16 +531,16 @@ function like_escape(string $s): string
     return str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $s);
 }
 
-/** 玩家列表的搜尋條件：q = 姓名／手機／Email／兌換碼，filter = all | qualified | redeemed | unredeemed */
+/** 玩家列表的搜尋條件：q = 姓名／手機／兌換碼，filter = all | qualified | redeemed | unredeemed */
 function player_filter(): array
 {
     $where = [];
     $params = [];
     $kw = trim((string)($_GET['q'] ?? ''));
     if ($kw !== '') {
-        $where[] = '(p.name LIKE ? OR p.phone LIKE ? OR p.email LIKE ? OR p.redeem_code LIKE ?)';
+        $where[] = '(p.name LIKE ? OR p.phone LIKE ? OR p.redeem_code LIKE ?)';
         $like = '%' . like_escape($kw) . '%';
-        array_push($params, $like, $like, $like, $like);
+        array_push($params, $like, $like, $like);
     }
     $need = (int)cfg('required_points', 5);
     $count = '(SELECT COUNT(*) FROM player_tasks WHERE player_id = p.id)';
@@ -560,7 +554,7 @@ function player_filter(): array
 
 function player_select_sql(): string
 {
-    return "SELECT p.id, p.name, p.phone, p.email, p.gender, p.age_range, p.city, p.redeem_code,
+    return "SELECT p.id, p.name, p.phone, p.gender, p.age_range, p.redeem_code,
                    UNIX_TIMESTAMP(p.created_at) AS created,
                    (SELECT COUNT(*) FROM player_tasks WHERE player_id = p.id) AS points,
                    (SELECT GROUP_CONCAT(task_id ORDER BY task_id) FROM player_tasks WHERE player_id = p.id) AS task_list,
