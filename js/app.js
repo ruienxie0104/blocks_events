@@ -381,8 +381,7 @@
       <section class="ticket" aria-label="兌換 QR Code">
         <img src="${IMG}qr-bg.webp" class="bg" width="1200" height="2104"
              alt="恭喜你集滿五點！請使用以下 QR Code，至服務台領取限量好禮（數量有限，每人一份，送完為止）。限量提醒：本活動紀念品將依現場服務台核銷順序發放，換完為止。核銷須知：請於 116/01/30（六）至 01/31（日）至活動服務台，出示本網頁即時畫面由工作人員掃描核銷。領取限制：每組登入帳號限兌換乙份，核銷後條碼即失效。">
-        <div class="qr ${used ? 'used' : ''}" role="img" aria-label="兌換 QR Code${used ? '（已核銷）' : ''}">${qrSvg}</div>
-        ${used ? `<img src="${IMG}stamp.webp" alt="已核銷" class="stamp">` : ''}
+        <div class="qr ${used ? 'used' : ''}" role="img" aria-label="兌換 QR Code${used ? '（已核銷）' : ''}">${qrSvg}${used ? `<img src="${IMG}stamp.webp" alt="" class="redeemed-mark">` : ''}</div>
       </section>
       <section class="panel mt-4 p-4 text-center text-ink">
         <p class="text-sm font-bold">${esc(me.name)}　兌換碼</p>

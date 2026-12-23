@@ -238,14 +238,18 @@ select.pill {
 }
 .ticket .qr svg { width: 100%; height: 100%; }
 .ticket .qr.used svg { opacity: .2; }
-.ticket .stamp {
+/* 印章以 QR 白框為基準置中（圖檔本身即為圓形，不加框、不加底色） */
+.ticket .redeemed-mark {
   position: absolute;
-  left: 25%; top: 25.8%; width: 50%;
-  transform: rotate(-14deg);
+  left: 50%; top: 50%; width: 86%; max-width: none; height: auto;
+  transform: translate(-50%, -50%) rotate(-12deg);
   pointer-events: none;
-  animation: stampIn .5s cubic-bezier(.2, 1.4, .4, 1) both;
+  animation: redeemedIn .5s cubic-bezier(.2, 1.4, .4, 1) both;
 }
-@keyframes stampIn { from { transform: rotate(-14deg) scale(1.8); opacity: 0; } to { transform: rotate(-14deg) scale(1); opacity: 1; } }
+@keyframes redeemedIn {
+  from { transform: translate(-50%, -50%) rotate(-12deg) scale(1.8); opacity: 0; }
+  to { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; }
+}
 
 /* ---------- 答題回饋 ---------- */
 .fb-modal { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 1rem; background: rgba(23, 79, 136, .45); animation: fadeIn .2s; }
