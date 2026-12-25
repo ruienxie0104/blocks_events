@@ -58,6 +58,10 @@
   window.addEventListener('hashchange', render);
 
   function setDock(view) {
+    // 登入後，「立即登入」換成「已登入」（點了一樣到首頁，可看進度或登出）
+    const login = document.querySelector('.dock [data-nav="home"] img');
+    const src = `${IMG}${me ? 'nav-loggedin' : 'nav-login'}.webp`;
+    if (login.getAttribute('src') !== src) { login.src = src; login.alt = me ? '已登入' : '立即登入'; }
     document.querySelectorAll('.dock [data-nav]').forEach(a => {
       const on = a.dataset.nav === view || (a.dataset.nav === 'tray' && view === 'redeem');
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
