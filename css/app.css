@@ -24,6 +24,10 @@ body.app {
 .app-main { padding: 0 .9rem 2rem; outline: none; }
 .app-footer { padding: 1.5rem 1.25rem 2rem; border-top: 2px dashed rgba(23, 79, 136, .25); color: var(--navy); }
 
+.foot-title { font-size: 1.1rem; font-weight: 900; line-height: 1.4; letter-spacing: .08em; color: #125995; }
+.org-row { display: flex; align-items: center; gap: .4rem; }
+.org-row img { width: 9rem; height: auto; }
+
 .skip-link { position: absolute; left: -999px; top: 0; z-index: 90; background: #fff; padding: .5rem 1rem; }
 .skip-link:focus { left: .5rem; top: .5rem; }
 
@@ -113,7 +117,7 @@ select.pill {
 .lang-btn .count.full { background: var(--mint); color: #fff; }
 
 /* ---------- 題目卡 ---------- */
-.qcard { --qc: var(--rose); --qd: var(--wine); }
+.qcard { --qc: var(--rose); --qd: var(--wine); --ql: #FDE6E6; }
 .qcard + .qcard { margin-top: 1.6rem; }
 .qhead {
   background: var(--qc);
@@ -123,7 +127,10 @@ select.pill {
   font-size: 1.3rem;
   line-height: 1.35;
   --stroke: var(--qd);
+  text-wrap: balance;
 }
+/* 標題太長時從冒號後面換行，不拆開地點名稱 */
+.qhead span { display: inline-block; }
 .qbody { padding: 1.1rem 1rem 1.3rem; }
 .img-btn { display: block; margin-inline: auto; transition: transform .08s, filter .15s; }
 .img-btn img { display: block; width: 100%; height: auto; }
@@ -148,14 +155,14 @@ select.pill {
 }
 .bubble::after {
   content: '';
-  position: absolute; left: 11%; bottom: -1.6rem;
+  /* 從下框線開始往下長，不蓋到框內的白底 */
+  position: absolute; left: 11%; top: calc(100% + 1px);
   width: 2.2rem; height: 1.7rem;
   background: var(--qd);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
-  border-radius: 0 0 50% 50%;
 }
 .bubble img { margin-top: .75rem; width: 100%; border-radius: 8px; border: 2px solid var(--qd); }
-.img-pending { margin-top: .75rem; border: 2px dashed rgba(188, 77, 86, .5); border-radius: 8px; padding: 1rem; text-align: center; font-size: .9rem; font-weight: 500; color: rgba(31, 35, 64, .6); }
+.img-pending { margin-top: .75rem; border: 2px dashed color-mix(in srgb, var(--qd) 50%, transparent); border-radius: 8px; padding: 1rem; text-align: center; font-size: .9rem; font-weight: 500; color: rgba(31, 35, 64, .6); }
 
 .qopt {
   display: flex; align-items: center; justify-content: center; gap: .6rem;
@@ -163,21 +170,21 @@ select.pill {
   min-height: 3.6rem;
   padding: .7rem 1rem;
   border-radius: 12px;
-  background: var(--qd);
-  color: #fff;
+  background: var(--ql);
+  color: var(--ink);
   font-size: 1.12rem;
   font-weight: 700;
   line-height: 1.4;
   text-align: center;
-  border: 3px solid transparent;
+  border: 2.5px solid var(--qc);
   transition: transform .08s, background-color .15s, border-color .15s;
 }
 .qopt + .qopt { margin-top: .8rem; }
-.qopt:hover:not(:disabled) { filter: brightness(1.07); }
-.qopt[aria-checked="true"] { background: #8D2C38; border-color: var(--sun2); box-shadow: 0 0 0 3px var(--navy); }
+.qopt:hover:not(:disabled) { filter: brightness(.97); }
+.qopt[aria-checked="true"] { background: var(--qd); border-color: var(--qd); color: #fff; }
 .qopt[aria-checked="true"]::before { content: '✓'; font-weight: 900; color: var(--sun2); }
 .qopt.wrong { animation: shake .4s; }
-.qopt.correct { background: var(--mint); }
+.qopt.correct { background: var(--mint); border-color: var(--mint); color: #fff; }
 .qopt.correct::before { content: '✓'; font-weight: 900; }
 .qopt:disabled:not(.correct) { opacity: .45; }
 .qopt img { max-width: 12rem; border-radius: 8px; background: #fff; }

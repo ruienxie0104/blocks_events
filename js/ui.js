@@ -25,7 +25,7 @@
   }
 
   /* ---------------- 彈窗 ---------------- */
-  function modal({ title = '', html = '', onClose } = {}) {
+  function modal({ title = '', html = '', onClose, keepOpen = false } = {}) {
     const prev = document.activeElement;
     const wrap = document.createElement('div');
     wrap.className = 'modal-backdrop';
@@ -38,7 +38,8 @@
     document.body.appendChild(wrap);
     document.body.classList.add('modal-open');
     let closed = false;
-    const onKey = e => { if (e.key === 'Escape') close(); };
+    // 疊了兩層時，Esc 只關最上面那層
+    const onKey = e => { if (e.key === 'Escape' && [...document.querySelectorAll('.modal-backdrop')].pop() === wrap) close(); };
     function close() {
       if (closed) return;
       closed = true;
@@ -49,7 +50,7 @@
       onClose?.();
     }
     document.addEventListener('keydown', onKey);
-    wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-close]')) close(); });
+    wrap.addEventListener('click', e => { if ((e.target === wrap && !keepOpen) || e.target.closest('[data-close]')) close(); });
     (wrap.querySelector('[data-autofocus]') || wrap.querySelector('.modal-x')).focus();
     return { el: wrap, close };
   }
@@ -82,9 +83,11 @@
 
   /* ---------------- 隱私權宣告 ---------------- */
   function contactLines() {
-    const c = cfg.contact;
-    const v = s => s ? esc(s) : '<span class="opacity-60">待提供</span>';
-    return `客服電話：${v(c.phone)}　Email：${v(c.email)}${c.hours ? `　服務時間：${esc(c.hours)}` : ''}`;
+    const { email, hours } = cfg.contact;
+    return [
+      email && `服務信箱｜<a href="mailto:${esc(email)}" class="underline underline-offset-2">${esc(email)}</a>`,
+      hours && `服務時間｜${esc(hours)}`,
+    ].filter(Boolean).join('<br>');
   }
 
   function privacy() {
@@ -104,79 +107,95 @@
     });
   }
 
-  /* ---------------- 登入表單（依設計稿：姓名、電話、性別、年齡） ----------------
-   * 已參加過的人只要輸入電話就能登入；第一次參加才需要其他欄位。
+  /* ---------------- 登入表單 ----------------
+   * 首頁只填電話；第一次參加才跳出視窗填基本資料，之後登入不用再填。
    * 一支手機只能參加一次。onDone(player, { existing })
    */
-  function joinWidget(container, { onDone }) {
-    const form = MLB.form;
-    const opts = list => `<option value="">請選擇</option>${list.map(v => `<option>${esc(v)}</option>`).join('')}`;
-    container.innerHTML = `
-      <form class="space-y-4" novalidate>
-        <div>
-          <label class="join-label" for="j-name">姓名</label>
-          <input id="j-name" name="name" class="pill" maxlength="20" autocomplete="name" placeholder="兌換時將核對此名稱">
-        </div>
-        <div>
-          <label class="join-label" for="j-phone">電話</label>
-          <input id="j-phone" name="phone" type="tel" class="pill" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
-          <p class="text-xs mt-1.5 pl-3 text-ink/70">已參加過的朋友，只要輸入電話就能登入、繼續遊戲。</p>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="join-label" for="j-gender">性別</label>
-            <select id="j-gender" name="gender" class="pill">${opts(form.genders)}</select>
-          </div>
-          <div>
-            <label class="join-label" for="j-age">年齡</label>
-            <select id="j-age" name="age" class="pill">${opts(form.ages)}</select>
-          </div>
-        </div>
-        <label class="flex gap-2.5 items-start text-sm leading-relaxed cursor-pointer text-ink px-1">
-          <input type="checkbox" name="agree" class="mt-1 size-5 accent-[#174F88] shrink-0">
-          <span>我已閱讀並同意<button type="button" class="underline font-bold" data-open="privacy">隱私權宣告</button>（第一次參加需勾選）</span>
-        </label>
-        <button class="pill-btn" data-submit>立即登入</button>
-      </form>`;
-
-    const el = container.querySelector('form');
+  function bindForm(el, submit) {
     let busy = false;
-    const fail = msg => {
+    const fail = (msg, name) => {
+      if (name) el.querySelector(`[name=${name}]`)?.classList.add('invalid');
       toast(msg, 'err');
       el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     };
     el.addEventListener('input', e => e.target.classList?.remove('invalid'));
-
     el.onsubmit = async e => {
       e.preventDefault();
       if (busy) return;
-      const fd = Object.fromEntries(new FormData(el));
-      const phone = MLB.normalizePhone(fd.phone);
       el.querySelectorAll('.invalid').forEach(x => x.classList.remove('invalid'));
-      const mark = name => el.querySelector(`[name=${name}]`)?.classList.add('invalid');
-      if (!MLB.isValidPhone(phone)) { mark('phone'); return fail('請填寫正確的手機號碼（09 開頭共 10 碼）'); }
-
-      busy = true;
-      el.querySelector('[data-submit]').disabled = true;
+      const btn = el.querySelector('[data-submit]');
+      busy = btn.disabled = true;
       try {
-        // 已參加過：電話查得到就直接登入
-        const p = await MLB.api.login(phone);
-        if (p) return onDone(p, { existing: true });
-        // 第一次參加：檢查其他欄位後報名
-        if (!fd.name?.trim()) { mark('name'); return fail('第一次參加，請填寫姓名'); }
-        if (!fd.gender) { mark('gender'); return fail('請選擇性別'); }
-        if (!fd.age) { mark('age'); return fail('請選擇年齡'); }
-        if (!fd.agree) return fail('請勾選同意隱私權宣告');
-        const { player, existing } = await MLB.api.register({ name: fd.name.trim(), phone, gender: fd.gender, age: fd.age });
-        onDone(player, { existing });
+        await submit(Object.fromEntries(new FormData(el)), fail);
       } catch (err) {
         console.error(err);
         fail(err.message || '系統忙碌中，請稍後再試');
       } finally {
-        busy = false;
-        el.querySelector('[data-submit]').disabled = false;
+        busy = btn.disabled = false;
       }
     };
+  }
+
+  function joinWidget(container, { onDone }) {
+    container.innerHTML = `
+      <form class="space-y-4" novalidate>
+        <div>
+          <label class="join-label" for="j-phone">電話</label>
+          <input id="j-phone" name="phone" type="tel" class="pill" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="0912345678">
+          <p class="text-xs mt-1.5 pl-3 text-ink/70">輸入手機號碼即可登入，第一次參加才需要填寫基本資料。</p>
+        </div>
+        <button class="pill-btn" data-submit>立即登入</button>
+      </form>`;
+    bindForm(container.querySelector('form'), async (fd, fail) => {
+      const phone = MLB.normalizePhone(fd.phone);
+      if (!MLB.isValidPhone(phone)) return fail('請填寫正確的手機號碼（09 開頭共 10 碼）', 'phone');
+      const p = await MLB.api.login(phone);
+      if (p) return onDone(p, { existing: true });
+      profileModal(phone, onDone);
+    });
+  }
+
+  /* 第一次參加：跳出視窗填寫姓名、性別、年齡 */
+  function profileModal(phone, onDone) {
+    const form = MLB.form;
+    const opts = list => `<option value="">請選擇</option>${list.map(v => `<option>${esc(v)}</option>`).join('')}`;
+    const m = modal({
+      title: '第一次參加，請填寫基本資料',
+      keepOpen: true, // 填到一半誤觸視窗外面時不關閉
+      html: `
+        <form class="space-y-4" novalidate>
+          <p class="text-sm leading-relaxed">只需要填寫這一次，之後用 <b>${esc(phone)}</b> 就能直接登入。</p>
+          <div>
+            <label class="join-label" for="j-name">姓名</label>
+            <input id="j-name" name="name" class="pill" maxlength="20" autocomplete="name" placeholder="兌換時將核對此名稱" data-autofocus>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="join-label" for="j-gender">性別</label>
+              <select id="j-gender" name="gender" class="pill">${opts(form.genders)}</select>
+            </div>
+            <div>
+              <label class="join-label" for="j-age">年齡</label>
+              <select id="j-age" name="age" class="pill">${opts(form.ages)}</select>
+            </div>
+          </div>
+          <label class="flex gap-2.5 items-start text-sm leading-relaxed cursor-pointer text-ink px-1">
+            <input type="checkbox" name="agree" class="mt-1 size-5 accent-[#174F88] shrink-0">
+            <span>我已閱讀並同意<button type="button" class="underline font-bold" data-open="privacy">隱私權宣告</button></span>
+          </label>
+          <button class="pill-btn" data-submit>完成，開始採集</button>
+        </form>`,
+    });
+    bindForm(m.el.querySelector('form'), async (fd, fail) => {
+      const name = fd.name.trim();
+      if (!name) return fail('請填寫姓名', 'name');
+      if (!fd.gender) return fail('請選擇性別', 'gender');
+      if (!fd.age) return fail('請選擇年齡', 'age');
+      if (!fd.agree) return fail('請勾選同意隱私權宣告');
+      const { player, existing } = await MLB.api.register({ name, phone, gender: fd.gender, age: fd.age });
+      m.close();
+      onDone(player, { existing });
+    });
   }
 
   /* ---------------- 集點進度條：積木收集盤 ---------------- */

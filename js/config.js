@@ -35,11 +35,10 @@ MLB.config = {
     url: 'https://2027twml-festival.com.tw',
   },
 
-  /** 客服聯絡方式：留空的項目會顯示「待提供」 */
+  /** 客服聯絡方式（留空的項目不顯示） */
   contact: {
-    phone: '',
-    email: '',
-    hours: '',
+    email: 'muu202701@gmail.com',
+    hours: '週一至週五 10:30-17:30',
   },
 
   /** 兌換 QR Code 內容前綴（需與後端 parse_code 一致） */

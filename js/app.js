@@ -14,7 +14,7 @@
   let poll = null;    // 兌換頁自動更新核銷狀態
 
   /* 頁尾與底部選單 */
-  document.getElementById('contact-lines').innerHTML = MLB.contactLines().replace(/　/g, '<br>');
+  document.getElementById('contact-lines').innerHTML = MLB.contactLines();
   const mainSite = document.getElementById('main-site');
   if (cfg.mainSite.url) mainSite.href = cfg.mainSite.url;
 
@@ -149,9 +149,10 @@
   function cardHTML(t) {
     const pending = '<div class="img-pending">🖼️ 手語示範圖片（圖片待提供）</div>';
     const image = 'image' in t ? (t.image ? `<img src="${esc(t.image)}" alt="題目圖片">` : pending) : '';
+    const c = lang(t.lang);
     return `
-      <article class="panel qcard" id="t-${t.id}" aria-labelledby="t-${t.id}-h">
-        <h2 class="qhead outline-text" id="t-${t.id}-h">${esc(langName(t))}：${esc(t.place.name)}</h2>
+      <article class="panel qcard" style="--qc:${esc(c.color)};--qd:${esc(c.dark)};--ql:${esc(c.light)}" id="t-${t.id}" aria-labelledby="t-${t.id}-h">
+        <h2 class="qhead outline-text" id="t-${t.id}-h"><span>${esc(langName(t))}：</span><span>${esc(t.place.name)}</span></h2>
         <div class="qbody">
           <a class="img-btn w-[72%]" href="${esc(t.place.map || '#')}" target="_blank" rel="noopener">
             <img src="${IMG}btn-map.webp" alt="立即前往現場（開啟 Google 地圖）" width="800" height="156">
@@ -324,19 +325,22 @@
   function viewTray() {
     const pts = points(me);
     const ready = pts >= NEED;
-    const fresh = sessionStorage.getItem('mlb_tray_seen') || '';
+    // 積木依答對的先後順序放：第 1 個答對的放 1 號格，與題號無關
+    const got = Object.entries(me.done).sort((a, b) => a[1] - b[1]).map(([id]) => task(id));
+    const seen = Number(sessionStorage.getItem('mlb_tray_count')) || 0;
     mount(`
       <section class="panel" aria-label="我的母語積木收集盤">
         <h1><img src="${IMG}tray-header.webp" alt="我的母語積木收集盤：集滿 ${NEED} 點即可兌換好禮（數量有限，換完為止）" class="panel-head"></h1>
         <p class="sr-only">已蒐集 ${pts} 個母語積木，共 ${tasks.length} 關。</p>
         <div class="tray-grid">
-          ${tasks.map(t => {
-            const on = !!me.done[t.id];
-            const pop = on && !fresh.split(',').includes(String(t.id));
+          ${tasks.map((_, i) => {
+            const n = i + 1;
+            const on = n <= pts;
+            const t = got[i];
             return `
-              <a href="#/list/${t.lang}" class="hex ${on ? 'on' : ''} ${pop ? 'pop' : ''} ${t.id === NEED ? 'goal' : ''}"
-                 aria-label="第 ${t.id} 關 ${esc(langName(t))}：${esc(t.place.name)}，${on ? '已獲得積木' : '尚未完成'}">
-                ${HEX}<span class="num">${t.id}</span>
+              <a href="#/list${t ? `/${t.lang}` : ''}" class="hex ${on ? 'on' : ''} ${on && n > seen ? 'pop' : ''} ${n === NEED ? 'goal' : ''}"
+                 aria-label="第 ${n} 個積木，${on ? `已獲得${t ? `（${esc(langName(t))}：${esc(t.place.name)}）` : ''}` : '尚未獲得'}">
+                ${HEX}<span class="num">${n}</span>
                 ${on ? `<img src="${IMG}brick.webp" alt="" class="got">` : ''}
               </a>`;
           }).join('')}
@@ -349,7 +353,7 @@
                <a href="#/list" class="pill-btn grid place-items-center mt-4">前往關卡列表</a>`}
         </div>
       </section>`);
-    sessionStorage.setItem('mlb_tray_seen', Object.keys(me.done).join(','));
+    sessionStorage.setItem('mlb_tray_count', String(pts));
   }
 
   /* ======================= 兌換 QR Code ======================= */
